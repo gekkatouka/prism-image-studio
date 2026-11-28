@@ -1,0 +1,4732 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prism — OpenAI GPT Image Studio</title>
+  <style>
+    :root {
+      /* Concentric iOS Squircle Geometry (matching exact normal-offset hierarchy) */
+      --r-outer: 36px;
+      --pad-outer: 14px;
+      --r-mid: 22px;
+      --pad-mid: 6px;
+      --r-inner: 16px;
+      --r-pill: 999px;
+
+      /* DEFAULT: Light Porcelain Liquid Glass Theme (Zero heavy blur, zero GPU churn) */
+      --bg-base: #eff1f5;
+      --bg-gradient: radial-gradient(120% 90% at 15% 0%, #fafbfd 0%, #eff1f5 55%, #e6e9f0 100%);
+
+      --surface-tile: rgba(255, 255, 255, 0.72);
+      --surface-tile-hover: rgba(255, 255, 255, 0.94);
+      --surface-recessed: rgba(15, 23, 42, 0.045);
+      --surface-recessed-hover: rgba(15, 23, 42, 0.075);
+      --surface-active-pill: linear-gradient(180deg, #ffffff 0%, #f6f7fa 100%);
+      --surface-active-shadow: 0 2px 8px rgba(15, 23, 42, 0.09), 0 1px 2px rgba(15, 23, 42, 0.05);
+      --popover-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.98) 0%, rgba(246, 248, 252, 0.97) 100%);
+      --popover-shadow: 0 18px 42px rgba(15, 23, 42, 0.14), 0 3px 10px rgba(15, 23, 42, 0.06);
+
+      --border-subtle: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.16);
+      --panel-shadow: 0 10px 28px rgba(15, 23, 42, 0.055), 0 1px 3px rgba(15, 23, 42, 0.04);
+
+      --text-primary: #14161a;
+      --text-secondary: #525866;
+      --text-tertiary: #868e9c;
+
+      --accent-solid: linear-gradient(180deg, #23262d 0%, #14161b 100%);
+      --accent-solid-text: #ffffff;
+      --accent-solid-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
+
+      --status-green: #2ca85c;
+      --status-green-bg: rgba(44, 168, 92, 0.12);
+      --status-red: #e0525e;
+      --status-red-bg: rgba(224, 82, 94, 0.11);
+      --status-amber: #d98218;
+
+      --checker-a: rgba(15, 23, 42, 0.08);
+      --modal-scrim: rgba(15, 23, 42, 0.34);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --ease-ios: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-glide: cubic-bezier(0.22, 1.07, 0.36, 1);
+    }
+
+    /* DARK THEME: Exact palette from user's iOS Control Center SVG (#07080A neutral obsidian) */
+    html[data-theme="dark"] {
+      --bg-base: #07080a;
+      --bg-gradient: radial-gradient(120% 90% at 20% 0%, #101216 0%, #07080a 65%, #050608 100%);
+
+      --surface-tile: rgba(255, 255, 255, 0.085);
+      --surface-tile-hover: rgba(255, 255, 255, 0.14);
+      --surface-recessed: rgba(255, 255, 255, 0.06);
+      --surface-recessed-hover: rgba(255, 255, 255, 0.11);
+      --surface-active-pill: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(234, 236, 239, 0.92) 100%);
+      --surface-active-shadow: 0 3px 10px rgba(0, 0, 0, 0.34);
+      --popover-bg: linear-gradient(160deg, rgba(42, 47, 56, 0.98) 0%, rgba(25, 28, 34, 0.98) 100%);
+      --popover-shadow: 0 22px 48px rgba(0, 0, 0, 0.62), 0 4px 12px rgba(0, 0, 0, 0.4);
+
+      --border-subtle: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --panel-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+
+      --text-primary: #f5f6f8;
+      --text-secondary: rgba(255, 255, 255, 0.64);
+      --text-tertiary: rgba(255, 255, 255, 0.38);
+
+      --accent-solid: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(234, 236, 239, 0.92) 100%);
+      --accent-solid-text: #1c1e22;
+      --accent-solid-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+
+      --status-green: #2ca85c;
+      --status-green-bg: rgba(44, 168, 92, 0.18);
+      --status-red: #e0525e;
+      --status-red-bg: rgba(224, 82, 94, 0.18);
+      --status-amber: #f0a732;
+
+      --checker-a: rgba(255, 255, 255, 0.08);
+      --modal-scrim: rgba(0, 0, 0, 0.66);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, label, [role="button"], [role="switch"] {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    button:focus:not(:focus-visible),
+    [role="switch"]:focus:not(:focus-visible) {
+      outline: none;
+    }
+
+    button:focus-visible,
+    [role="switch"]:focus-visible {
+      outline: 2px solid var(--border-strong);
+      outline-offset: 2px;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-base);
+      background-image: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      line-height: 1.45;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* ============================================================
+       VECTOR SQUIRCLE LIQUID GLASS PANELS (CSS SVG data-URI bg, zero overflow, 0% GPU)
+    ============================================================ */
+    .sq-panel {
+      position: relative;
+      border-radius: var(--r-outer);
+      box-shadow: var(--panel-shadow);
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+    }
+
+    .sq-card {
+      position: relative;
+      border-radius: var(--r-mid);
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-subtle);
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+    .sq-inner {
+      border-radius: var(--r-inner);
+    }
+    .sq-pill {
+      border-radius: var(--r-pill);
+    }
+
+    /* ============================================================
+       iOS GLIDING INDICATOR PILL (Fast non-linear fly-over motion)
+    ============================================================ */
+    .glide-track {
+      position: relative;
+    }
+    .glide-pill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: var(--surface-active-pill);
+      box-shadow: var(--surface-active-shadow);
+      border-radius: var(--r-pill);
+      opacity: 0;
+      transition:
+        transform 220ms var(--ease-glide),
+        width 220ms var(--ease-glide),
+        height 220ms var(--ease-glide),
+        opacity 120ms ease;
+    }
+    .glide-pill.glide-tile {
+      border-radius: var(--r-inner);
+      border: 1px solid var(--border-strong);
+    }
+    .glide-pill.no-anim {
+      transition: none !important;
+    }
+
+    /* App Shell */
+    .app-shell {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 16px 20px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 100vh;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      position: sticky;
+      top: 12px;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      background: var(--accent-solid);
+      color: var(--accent-solid-text);
+      flex-shrink: 0;
+      box-shadow: var(--surface-active-shadow);
+    }
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Segmented Navigation */
+    .nav-segmented {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-subtle);
+    }
+    .nav-tab {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 16px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 180ms ease;
+    }
+    .nav-tab:hover {
+      color: var(--text-primary);
+    }
+    .nav-tab.active {
+      color: #181a1f;
+      font-weight: 600;
+    }
+    .badge-count {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      background: var(--surface-recessed);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      transition: background 180ms ease, color 180ms ease;
+    }
+    .nav-tab.active .badge-count {
+      background: rgba(24, 26, 31, 0.1);
+      color: #181a1f;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .endpoint-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary);
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      max-width: 220px;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+    .endpoint-pill:hover {
+      background: var(--surface-recessed-hover);
+      border-color: var(--border-strong);
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-tertiary);
+      flex-shrink: 0;
+    }
+    .status-dot.ready {
+      background: var(--status-green);
+    }
+    .status-dot.missing {
+      background: var(--status-amber);
+    }
+    .endpoint-pill span.ep-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .theme-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: inherit;
+      color: var(--text-primary);
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+      white-space: nowrap;
+    }
+    .theme-pill:hover {
+      background: var(--surface-recessed-hover);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      display: inline-grid;
+      place-items: center;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-recessed);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover {
+      background: var(--surface-recessed-hover);
+      color: var(--text-primary);
+    }
+
+    /* Views */
+    .view {
+      display: none;
+    }
+    .view.active {
+      display: block;
+      animation: viewFade 180ms var(--ease-ios);
+    }
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Studio Layout */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 396px;
+      gap: 16px;
+      align-items: start;
+    }
+    .studio-main {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    /* Composer Card */
+    .composer-card {
+      padding: var(--pad-outer);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .composer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      padding: 4px;
+      gap: 4px;
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-subtle);
+    }
+    .mode-btn {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 180ms ease;
+    }
+    .mode-btn:hover {
+      color: var(--text-primary);
+    }
+    .mode-btn.active {
+      color: #181a1f;
+      font-weight: 600;
+    }
+
+    .composer-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-tertiary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .prompt-wrap {
+      padding: 14px 16px;
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-subtle);
+      transition: border-color 0.16s ease;
+    }
+    .prompt-wrap:focus-within {
+      border-color: var(--border-strong);
+    }
+
+    textarea.prompt-input {
+      width: 100%;
+      min-height: 112px;
+      max-height: 320px;
+      resize: vertical;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14.5px;
+      line-height: 1.6;
+    }
+    textarea.prompt-input::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    .prompt-chips {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .chip-btn {
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-subtle);
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .chip-btn:hover {
+      background: var(--surface-recessed-hover);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    /* Edit Mode Dropzone */
+    .edit-zone {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      background: var(--surface-recessed);
+      border: 1.25px dashed var(--border-strong);
+    }
+    .edit-zone.visible {
+      display: flex;
+    }
+    .edit-zone-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .edit-zone-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .edit-zone-hint {
+      font-size: 11.5px;
+      color: var(--text-tertiary);
+    }
+    .ref-thumbs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ref-thumb {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-recessed);
+    }
+    .ref-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .ref-thumb .ref-remove {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+    }
+    .ref-add-btn {
+      width: 68px;
+      height: 68px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border: 1.25px dashed var(--border-strong);
+      background: var(--surface-tile);
+      color: var(--text-secondary);
+      font-size: 11px;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+    .ref-add-btn:hover {
+      background: var(--surface-tile-hover);
+      color: var(--text-primary);
+    }
+    .mask-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .composer-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .composer-footer-left, .composer-footer-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 18px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-recessed);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, opacity 0.16s ease, transform 0.14s var(--ease-ios);
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-recessed-hover);
+      border-color: var(--border-strong);
+    }
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--accent-solid);
+      color: var(--accent-solid-text);
+      border-color: transparent;
+      font-weight: 600;
+      box-shadow: var(--accent-solid-shadow);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-solid);
+      opacity: 0.9;
+      border-color: transparent;
+    }
+    .btn-danger {
+      background: var(--status-red-bg);
+      color: var(--status-red);
+      border-color: rgba(224, 82, 94, 0.28);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(224, 82, 94, 0.22);
+      border-color: rgba(224, 82, 94, 0.45);
+    }
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    /* Payload Preview */
+    .payload-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 14px;
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-subtle);
+    }
+    .payload-drawer.visible {
+      display: flex;
+    }
+    .payload-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+    .payload-pre {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    /* Stage / Output Canvas */
+    .stage-card {
+      padding: var(--pad-outer);
+      min-height: 410px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .stage-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-left: 4px;
+    }
+    .stage-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .stage-pill {
+      font-size: 11px;
+      color: var(--text-secondary);
+      padding: 4px 10px;
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+    }
+
+    .stage-empty {
+      flex: 1;
+      min-height: 336px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+      padding: 32px 20px;
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-subtle);
+    }
+    .stage-ratio-preview {
+      border: 1.5px dashed var(--border-strong);
+      background: var(--surface-tile);
+      display: grid;
+      place-items: center;
+      transition: width 220ms var(--ease-glide), height 220ms var(--ease-glide);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+    .stage-empty h3 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .stage-empty p {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      max-width: 420px;
+    }
+
+    /* Generating Loader */
+    .stage-loading {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px;
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-subtle);
+    }
+    .stage-loading.visible {
+      display: flex;
+    }
+    .loading-bar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--border-strong);
+      border-top-color: var(--text-primary);
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .shimmer-track {
+      height: 4px;
+      width: 100%;
+      background: var(--surface-tile);
+      overflow: hidden;
+      border-radius: 99px;
+    }
+    .shimmer-fill {
+      height: 100%;
+      width: 35%;
+      background: var(--text-primary);
+      border-radius: 99px;
+      animation: shimmerSlide 1.4s ease-in-out infinite;
+    }
+    @keyframes shimmerSlide {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(320%); }
+    }
+
+    /* Output Grid */
+    .output-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .output-card {
+      overflow: hidden;
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+    }
+    .output-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      cursor: zoom-in;
+    }
+    .output-media.checker {
+      background-image:
+        linear-gradient(45deg, var(--checker-a) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--checker-a) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--checker-a) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--checker-a) 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+    .output-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .output-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 12px;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--surface-tile);
+    }
+    .output-meta-tag {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      font-family: var(--font-mono);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .output-btn-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Right Inspector Shell */
+    .inspector-shell {
+      position: sticky;
+      top: 76px;
+      padding: var(--pad-outer);
+    }
+    .inspector-scroll {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: calc(100vh - 122px);
+      overflow-y: auto;
+      padding-right: 2px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+    }
+
+    .param-group {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 13px;
+    }
+    .param-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .param-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+    .param-val {
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 9px 12px;
+      background: var(--surface-tile);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.16s ease;
+    }
+    .field-input:focus {
+      border-color: var(--border-strong);
+    }
+
+    /* ============================================================
+       CUSTOM ANIMATED GLASS DROPDOWN (Replaces all native <select>)
+    ============================================================ */
+    .gselect-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 13px;
+      background: var(--surface-tile);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .gselect-trigger:hover {
+      background: var(--surface-tile-hover);
+      border-color: var(--border-strong);
+    }
+    .gselect-trigger.open {
+      border-color: var(--border-strong);
+      background: var(--surface-tile-hover);
+      box-shadow: var(--surface-active-shadow);
+    }
+    .gselect-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .gselect-chevron {
+      flex-shrink: 0;
+      color: var(--text-secondary);
+      transition: transform 190ms var(--ease-ios);
+    }
+    .gselect-trigger.open .gselect-chevron {
+      transform: rotate(180deg);
+    }
+
+    .gselect-portal {
+      position: fixed;
+      z-index: 160;
+      min-width: 170px;
+      max-height: 320px;
+      display: none;
+      flex-direction: column;
+      padding: 6px;
+      border-radius: 20px;
+      background: var(--popover-bg);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--popover-shadow);
+      transform-origin: top center;
+    }
+    .gselect-portal.flip-up {
+      transform-origin: bottom center;
+    }
+    .gselect-portal.open {
+      display: flex;
+      animation: dropInDown 185ms var(--ease-glide) forwards;
+    }
+    .gselect-portal.flip-up.open {
+      animation: dropInUp 185ms var(--ease-glide) forwards;
+    }
+    @keyframes dropInDown {
+      from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes dropInUp {
+      from { opacity: 0; transform: translateY(6px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .gselect-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+    }
+    .gselect-group-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      padding: 6px 10px 3px;
+      letter-spacing: 0.02em;
+    }
+    .gselect-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 11px;
+      border: none;
+      border-radius: 13px;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12.5px;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 120ms ease;
+    }
+    .gselect-item:hover {
+      background: var(--surface-recessed-hover);
+    }
+    .gselect-item.selected {
+      background: var(--surface-recessed);
+      font-weight: 600;
+    }
+    .gselect-item-main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+    .gselect-item-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .gselect-item-sub {
+      font-size: 10.5px;
+      color: var(--text-tertiary);
+      font-family: var(--font-mono);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .gselect-check {
+      flex-shrink: 0;
+      color: var(--text-primary);
+    }
+    .gselect-footer {
+      margin-top: 5px;
+      padding-top: 5px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .gselect-footer-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 11px;
+      border: none;
+      border-radius: 13px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+    .gselect-footer-btn:hover {
+      background: var(--surface-recessed-hover);
+      color: var(--text-primary);
+    }
+
+    /* Segmented Controls with Gliding Pill */
+    .seg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(46px, 1fr));
+      gap: 4px;
+      padding: 4px;
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-subtle);
+    }
+    #qualityGroup {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    #qualityGroup .seg-btn {
+      padding: 6px 2px;
+      font-size: 11px;
+    }
+    #formatGroup {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      padding: 6px 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+      transition: color 180ms ease;
+      white-space: nowrap;
+    }
+    .seg-btn:hover:not(:disabled) {
+      color: var(--text-primary);
+    }
+    .seg-btn.active {
+      color: #181a1f;
+      font-weight: 600;
+    }
+    .seg-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Size Ratio Grid with 2D Gliding Tile */
+    .size-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .size-option {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 9px 6px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-tile);
+      color: var(--text-secondary);
+      font-family: inherit;
+      cursor: pointer;
+      transition: color 160ms ease;
+    }
+    .size-option:hover:not(.active) {
+      background: var(--surface-tile-hover);
+      color: var(--text-primary);
+    }
+    .size-option.active {
+      background: transparent;
+      border-color: transparent;
+      color: #181a1f;
+    }
+    .size-option.active .size-dim {
+      color: #525866;
+    }
+    .size-glyph {
+      border: 1.5px solid currentColor;
+      border-radius: 4px;
+      opacity: 0.85;
+    }
+    .size-name {
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .size-dim {
+      font-size: 10px;
+      color: var(--text-tertiary);
+      font-family: var(--font-mono);
+    }
+
+    .custom-size-box {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .custom-size-box.visible {
+      display: flex;
+    }
+    .dim-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 6px;
+    }
+    .dim-hint {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .dim-hint.warn {
+      color: var(--status-amber);
+    }
+
+    /* Range Slider */
+    input[type="range"].glass-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 99px;
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-subtle);
+      outline: none;
+    }
+    input[type="range"].glass-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent-solid);
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+      cursor: pointer;
+    }
+
+    /* Toggle Switch */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ios-switch {
+      position: relative;
+      width: 44px;
+      height: 26px;
+      border-radius: 99px;
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+      transition: background 180ms ease, border-color 180ms ease;
+      flex-shrink: 0;
+    }
+    .ios-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      transition: transform 200ms var(--ease-glide);
+    }
+    .ios-switch.on {
+      background: var(--status-green);
+      border-color: transparent;
+    }
+    .ios-switch.on::after {
+      transform: translateX(18px);
+    }
+    .ios-switch:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .conditional-block {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .conditional-block.visible {
+      display: flex;
+    }
+
+    .collapsible-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 0;
+    }
+    .collapsible-trigger:hover {
+      color: var(--text-primary);
+    }
+    .collapsible-body {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .collapsible-body.open {
+      display: flex;
+    }
+
+    /* Gallery View */
+    .gallery-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .gallery-toolbar {
+      padding: var(--pad-outer);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .gallery-filters {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 240px;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 180px;
+      max-width: 320px;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-tertiary);
+      pointer-events: none;
+    }
+    .search-box input {
+      padding-left: 34px;
+    }
+    .gallery-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(264px, 1fr));
+      gap: 14px;
+    }
+    .gallery-card {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 180ms var(--ease-ios);
+    }
+    .gallery-card:hover {
+      transform: translateY(-2px);
+    }
+    .gallery-card.selected {
+      outline: 2px solid var(--status-green);
+      outline-offset: 2px;
+    }
+    .gallery-thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+    }
+    .gallery-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .select-check {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      background: rgba(0, 0, 0, 0.45);
+      color: transparent;
+      display: none;
+      place-items: center;
+      cursor: pointer;
+      z-index: 3;
+    }
+    .gallery-grid.batch-mode .select-check {
+      display: grid;
+    }
+    .gallery-card.selected .select-check {
+      background: var(--status-green);
+      border-color: var(--status-green);
+      color: #ffffff;
+    }
+    .thumb-badges {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .thumb-pill {
+      font-size: 10.5px;
+      font-family: var(--font-mono);
+      padding: 3px 8px;
+      background: rgba(14, 16, 20, 0.72);
+      color: rgba(255, 255, 255, 0.94);
+      max-width: 72%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .gallery-prompt {
+      font-size: 12.5px;
+      color: var(--text-primary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 36px;
+    }
+    .gallery-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .gallery-card-btns {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .gallery-empty {
+      padding: 56px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .gallery-empty h3 {
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .gallery-empty p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      max-width: 380px;
+    }
+
+    /* Modals: strictly display:none when closed (prevents iOS WebKit compositing leak), spring keyframe on open */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--modal-scrim);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+      animation: backdropFadeIn 160ms ease forwards;
+    }
+    .modal-backdrop.open > .sq-panel {
+      animation: modalSpringIn 210ms var(--ease-glide) forwards;
+    }
+    @keyframes backdropFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes modalSpringIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.965); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    /* Model Manager List */
+    .model-add-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+    .model-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 310px;
+      overflow-y: auto;
+      padding-right: 2px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+    }
+    .model-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface-tile);
+      border: 1px solid var(--border-subtle);
+      transition: opacity 160ms ease;
+    }
+    .model-row.hidden-model {
+      opacity: 0.56;
+    }
+    .model-row-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+    .model-row-id {
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .model-tag {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 7px;
+      background: var(--surface-recessed);
+      color: var(--text-secondary);
+    }
+    .model-row-note {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      margin-top: 2px;
+    }
+    .model-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .profile-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .profile-chip {
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--surface-tile);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .profile-chip.active {
+      background: var(--surface-active-pill);
+      border-color: var(--border-strong);
+      color: #181a1f;
+      font-weight: 600;
+      box-shadow: var(--surface-active-shadow);
+    }
+
+    .endpoint-preview {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      padding: 9px 12px;
+      background: var(--surface-tile);
+      border: 1px solid var(--border-subtle);
+      word-break: break-all;
+    }
+
+    /* Lightbox */
+    .lightbox-card {
+      width: 100%;
+      max-width: 1080px;
+      max-height: 92vh;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) 340px;
+      gap: 16px;
+      overflow: hidden;
+    }
+    .lightbox-media {
+      position: relative;
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-subtle);
+      display: grid;
+      place-items: center;
+      min-height: 360px;
+      max-height: calc(92vh - 40px);
+      overflow: hidden;
+    }
+    .lightbox-media.checker {
+      background-image:
+        linear-gradient(45deg, var(--checker-a) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--checker-a) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--checker-a) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--checker-a) 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+    .lightbox-media img {
+      max-width: 100%;
+      max-height: calc(92vh - 44px);
+      object-fit: contain;
+      display: block;
+    }
+    .lightbox-info {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .meta-kv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .meta-kv {
+      padding: 8px 10px;
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-subtle);
+    }
+    .meta-k {
+      font-size: 10.5px;
+      color: var(--text-tertiary);
+    }
+    .meta-v {
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+      margin-top: 2px;
+      word-break: break-all;
+    }
+    .lightbox-prompt-box {
+      padding: 10px 12px;
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--text-primary);
+      max-height: 180px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    /* Toast */
+    .toast-stack {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast-item {
+      pointer-events: auto;
+      padding: 10px 18px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--accent-solid-text);
+      background: var(--accent-solid);
+      box-shadow: var(--panel-shadow);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      animation: toastPop 180ms var(--ease-glide);
+    }
+    @keyframes toastPop {
+      from { opacity: 0; transform: translateY(8px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-item.error {
+      background: var(--status-red);
+      color: #ffffff;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .studio-grid {
+        grid-template-columns: 1fr;
+      }
+      .inspector-shell {
+        position: static;
+      }
+      .inspector-scroll {
+        max-height: none;
+      }
+      .lightbox-card {
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+      }
+      .lightbox-media {
+        min-height: 260px;
+        max-height: 52vh;
+      }
+    }
+    @media (max-width: 680px) {
+      .app-shell {
+        padding: 10px 12px 28px;
+      }
+      .topbar {
+        flex-wrap: wrap;
+        padding: 10px 12px;
+      }
+      .brand-sub {
+        display: none;
+      }
+      .endpoint-pill {
+        max-width: 132px;
+      }
+      .nav-segmented {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+      }
+      .nav-tab {
+        flex: 1;
+        justify-content: center;
+        padding: 7px 8px;
+      }
+      .model-add-row {
+        grid-template-columns: 1fr;
+      }
+      .mode-switch {
+        width: 100%;
+      }
+      .mode-btn {
+        flex: 1;
+        justify-content: center;
+        padding: 6px 8px;
+        font-size: 11.5px;
+        white-space: nowrap;
+      }
+    }
+  </style>
+</head>
+<body>
+
+
+  <div class="app-shell">
+    <!-- Top Floating Vector-Squircle Bar -->
+    <header class="topbar sq-panel" data-sq-r="30">
+      <div class="brand">
+        <div class="brand-mark sq-inner" data-sq-clip="12" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/>
+            <path d="M12 12l8-4.5"/>
+            <path d="M12 12v9"/>
+            <path d="M12 12L4 7.5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">Prism Image Studio</span>
+          <span class="brand-sub">OpenAI GPT Image · 中转站兼容客户端</span>
+        </div>
+      </div>
+
+      <nav class="nav-segmented glide-track sq-pill" id="navTrack" aria-label="主导航">
+        <button class="nav-tab sq-pill active" data-view="studio" id="tabStudio">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
+          <span>创作台</span>
+        </button>
+        <button class="nav-tab sq-pill" data-view="gallery" id="tabGallery">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>图库管理</span>
+          <span class="badge-count sq-pill" id="galleryCountBadge">0</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="endpoint-pill sq-pill" id="openSettingsBtn" title="配置 API Key 与中转站 Base URL">
+          <span class="status-dot missing" id="apiStatusDot"></span>
+          <span class="ep-label" id="apiStatusLabel">配置 API / 中转站</span>
+        </button>
+        <button class="theme-pill sq-pill" id="themeToggleBtn" title="切换白色/黑色主题">
+          <svg id="themeIconSun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="themeIconMoon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span id="themeLabelText">浅色</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: STUDIO -->
+    <main class="view active" id="viewStudio">
+      <div class="studio-grid">
+        <!-- Left Main Column -->
+        <section class="studio-main">
+          <!-- Prompt & Reference Composer -->
+          <div class="sq-panel composer-card" data-sq-r="36">
+            <div class="composer-header">
+              <div class="mode-switch glide-track sq-pill" id="modeTrack" role="tablist" aria-label="生成模式">
+                <button class="mode-btn sq-pill active" data-mode="generate" id="modeGenBtn">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
+                  文生图 · Generations
+                </button>
+                <button class="mode-btn sq-pill" data-mode="edit" id="modeEditBtn">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                  图生图 / 编辑 · Edits
+                </button>
+              </div>
+              <div class="composer-meta">
+                <span id="charCount">0 / 32,000</span>
+                <span>·</span>
+                <span>⌘/Ctrl + Enter 发送</span>
+              </div>
+            </div>
+
+            <!-- Edit Mode Reference Image Upload -->
+            <div class="edit-zone sq-card" id="editZone">
+              <div class="edit-zone-top">
+                <div class="edit-zone-title">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                  参考图片（最多 10 张，支持拖拽）
+                </div>
+                <span class="edit-zone-hint" id="refCountHint">已添加 0 / 10 张</span>
+              </div>
+              <div class="ref-thumbs" id="refThumbsContainer">
+                <label class="ref-add-btn sq-inner" for="refFileInput" title="上传参考图">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
+                  <span>添加图片</span>
+                </label>
+                <input type="file" id="refFileInput" accept="image/png,image/jpeg,image/webp" multiple hidden />
+              </div>
+              <div class="mask-row">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span style="font-size:12px;color:var(--text-secondary);">局部重绘蒙版 (Mask PNG，可选)：</span>
+                  <span id="maskFileName" style="font-size:11.5px;font-family:var(--font-mono);color:var(--text-tertiary);">未选择</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <label class="btn btn-sm sq-pill" for="maskFileInput" style="cursor:pointer;">选择蒙版</label>
+                  <input type="file" id="maskFileInput" accept="image/png" hidden />
+                  <button class="btn btn-sm sq-pill" id="clearMaskBtn" style="display:none;">清除</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="prompt-wrap sq-card" data-sq-clip="22">
+              <textarea id="promptInput" class="prompt-input" maxlength="32000" placeholder="描述你想生成的画面细节、光影材质、构图景别与风格……"></textarea>
+            </div>
+
+            <div class="prompt-chips" id="promptChips">
+              <button class="chip-btn sq-pill" data-prompt="极简建筑摄影，晨雾中的清水混凝土美术馆，柔和漫射天光穿透落地玻璃，水面呈现清晰倒影，哈苏中画幅质感，干净构图">极简建筑摄影</button>
+              <button class="chip-btn sq-pill" data-prompt="透明流体玻璃材质的未来主义耳机悬浮在纯白磨砂背景前，边缘呈现细腻的光学折射与柔和银白色高光，微距商业产品摄影，8K超清细节">流体玻璃产品</button>
+              <button class="chip-btn sq-pill" data-prompt="透明背景的精致立体磨砂玻璃相机图标，苹果设计语言，柔和顶光与连续贝塞尔圆角，极简质感，无文字">透明背景图标</button>
+              <button class="chip-btn sq-pill" data-prompt="雨夜东京涩谷街头，湿润柏油路面反射暖白色车灯与橱窗柔光，35mm胶片颗粒，克制电影色调，浅景深">雨夜胶片街景</button>
+            </div>
+
+            <div class="composer-footer">
+              <div class="composer-footer-left">
+                <button class="btn btn-sm sq-pill" id="togglePayloadBtn">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                  请求体预览
+                </button>
+                <button class="btn btn-sm sq-pill" id="clearPromptBtn">清空提示词</button>
+              </div>
+              <div class="composer-footer-right">
+                <button class="btn btn-danger sq-pill" id="cancelGenBtn" style="display:none;">中止请求</button>
+                <button class="btn btn-primary sq-pill" id="generateBtn">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
+                  <span id="generateBtnText">开始生成</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Live JSON / FormData Payload Preview -->
+            <div class="payload-drawer sq-card" id="payloadDrawer">
+              <div class="payload-head">
+                <span id="payloadEndpointLabel">POST https://api.openai.com/v1/images/generations</span>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-sm sq-pill" id="copyPayloadBtn">复制 JSON</button>
+                  <button class="btn btn-sm sq-pill" id="copyCurlBtn">复制 cURL</button>
+                </div>
+              </div>
+              <pre class="payload-pre" id="payloadPre"></pre>
+            </div>
+          </div>
+
+          <!-- Output Stage -->
+          <div class="sq-panel stage-card" data-sq-r="36">
+            <div class="stage-header">
+              <div class="stage-title-group">
+                <span class="stage-title">生成画布</span>
+                <span class="stage-pill sq-pill" id="stageSummaryPill">gpt-image-2.6-sunburst · auto · PNG</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <button class="btn btn-sm sq-pill" id="toggleStageCheckerBtn" title="切换透明棋盘格底纹">棋盘格底纹</button>
+                <button class="btn btn-sm sq-pill" id="stageClearBtn" style="display:none;">清空画布</button>
+              </div>
+            </div>
+
+            <!-- Active Loading / Streaming Status -->
+            <div class="stage-loading sq-card" id="stageLoading">
+              <div class="loading-bar-row">
+                <div style="display:flex;align-items:center;gap:9px;">
+                  <div class="spinner"></div>
+                  <span id="loadingStatusText">正在连接接口并生成图像……</span>
+                </div>
+                <span id="loadingTimer" style="font-family:var(--font-mono);">0.0s</span>
+              </div>
+              <div class="shimmer-track"><div class="shimmer-fill"></div></div>
+            </div>
+
+            <!-- Empty Ready State -->
+            <div class="stage-empty sq-card" id="stageEmpty" data-sq-clip="22">
+              <div class="stage-ratio-preview sq-inner" id="stageRatioBox" style="width:94px;height:94px;">auto</div>
+              <h3>准备就绪，等待你的画面描述</h3>
+              <p>右侧面板已覆盖 OpenAI GPT Image 全量官方参数，生成的图像会自动存入本地图库以便随时管理与复用提示词。</p>
+            </div>
+
+            <!-- Results Grid -->
+            <div class="output-grid" id="outputGrid" style="display:none;"></div>
+          </div>
+        </section>
+
+        <!-- Right Parameter Inspector -->
+        <aside class="sq-panel inspector-shell" data-sq-r="36" aria-label="生成参数面板">
+          <div class="inspector-scroll" id="inspectorScroll">
+            <!-- Unified Custom Animated Model Selector + Model Manager Trigger -->
+            <div class="sq-card param-group">
+              <div class="param-label-row">
+                <span class="param-label">模型 (model)</span>
+                <button class="chip-btn sq-pill" id="openModelMgrBtn" style="padding:3px 10px;font-size:11px;">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                  管理模型
+                </button>
+              </div>
+              <button type="button" class="gselect-trigger sq-inner" id="modelDropdownBtn" aria-haspopup="listbox" aria-expanded="false">
+                <span class="gselect-label" id="modelDropdownLabel">gpt-image-2.6-sunburst</span>
+                <svg class="gselect-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+            </div>
+
+            <!-- Size & Aspect Ratio (2D Gliding Tile!) -->
+            <div class="sq-card param-group">
+              <div class="param-label-row">
+                <span class="param-label">生图比例与尺寸 (size)</span>
+                <span class="param-val" id="sizeReadout">auto</span>
+              </div>
+              <div class="size-grid glide-track" data-glide-type="tile" id="sizeGrid">
+                <button class="size-option sq-inner active" data-size="auto">
+                  <div class="size-glyph" style="width:16px;height:16px;border-style:dashed;"></div>
+                  <span class="size-name">自动</span>
+                  <span class="size-dim">auto</span>
+                </button>
+                <button class="size-option sq-inner" data-size="1024x1024">
+                  <div class="size-glyph" style="width:16px;height:16px;"></div>
+                  <span class="size-name">1:1</span>
+                  <span class="size-dim">1024×1024</span>
+                </button>
+                <button class="size-option sq-inner" data-size="1536x1024">
+                  <div class="size-glyph" style="width:20px;height:13px;"></div>
+                  <span class="size-name">3:2 横版</span>
+                  <span class="size-dim">1536×1024</span>
+                </button>
+                <button class="size-option sq-inner" data-size="1024x1536">
+                  <div class="size-glyph" style="width:13px;height:20px;"></div>
+                  <span class="size-name">2:3 竖版</span>
+                  <span class="size-dim">1024×1536</span>
+                </button>
+                <button class="size-option sq-inner" data-size="1536x864">
+                  <div class="size-glyph" style="width:22px;height:12px;"></div>
+                  <span class="size-name">16:9 宽屏</span>
+                  <span class="size-dim">1536×864</span>
+                </button>
+                <button class="size-option sq-inner" data-size="864x1536">
+                  <div class="size-glyph" style="width:12px;height:22px;"></div>
+                  <span class="size-name">9:16 手机</span>
+                  <span class="size-dim">864×1536</span>
+                </button>
+                <button class="size-option sq-inner" data-size="1792x1024">
+                  <div class="size-glyph" style="width:22px;height:13px;"></div>
+                  <span class="size-name">7:4 宽幅</span>
+                  <span class="size-dim">1792×1024</span>
+                </button>
+                <button class="size-option sq-inner" data-size="1024x1792">
+                  <div class="size-glyph" style="width:13px;height:22px;"></div>
+                  <span class="size-name">4:7 长图</span>
+                  <span class="size-dim">1024×1792</span>
+                </button>
+                <button class="size-option sq-inner" data-size="custom">
+                  <div class="size-glyph" style="width:18px;height:14px;border-style:dotted;"></div>
+                  <span class="size-name">自定义</span>
+                  <span class="size-dim">W×H</span>
+                </button>
+              </div>
+              <div class="custom-size-box" id="customSizeBox">
+                <div class="dim-row">
+                  <input type="number" id="customW" class="field-input sq-inner" min="256" max="3840" step="16" value="1536" aria-label="自定义宽度" />
+                  <span style="color:var(--text-tertiary);font-size:12px;">×</span>
+                  <input type="number" id="customH" class="field-input sq-inner" min="256" max="2160" step="16" value="1024" aria-label="自定义高度" />
+                </div>
+                <div class="dim-hint" id="customSizeHint">
+                  <span>需为 16 的倍数，比例 1:3~3:1，最高 3840×2160</span>
+                  <button class="chip-btn sq-pill" id="snap16Btn" style="padding:3px 9px;">对齐16</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quality (Gliding Pill) -->
+            <div class="sq-card param-group">
+              <div class="param-label-row">
+                <span class="param-label">生图质量 (quality)</span>
+                <span class="param-val" id="qualityReadout">auto</span>
+              </div>
+              <div class="seg-grid glide-track sq-pill" id="qualityGroup">
+                <button class="seg-btn sq-pill active" data-val="auto">auto</button>
+                <button class="seg-btn sq-pill" data-val="low">low</button>
+                <button class="seg-btn sq-pill" data-val="medium">medium</button>
+                <button class="seg-btn sq-pill" data-val="high">high</button>
+                <button class="seg-btn sq-pill" data-val="xhigh">xhigh</button>
+                <button class="seg-btn sq-pill" data-val="max">max</button>
+              </div>
+            </div>
+
+            <!-- Output Format & Contextual Settings -->
+            <div class="sq-card param-group">
+              <div class="param-label-row">
+                <span class="param-label">输出类型 (output_format)</span>
+                <span class="param-val" id="formatReadout">png</span>
+              </div>
+              <div class="seg-grid glide-track sq-pill" id="formatGroup">
+                <button class="seg-btn sq-pill active" data-val="png">PNG</button>
+                <button class="seg-btn sq-pill" data-val="webp">WebP</button>
+                <button class="seg-btn sq-pill" data-val="jpeg">JPEG</button>
+                <button class="seg-btn sq-pill" data-val="gif">GIF</button>
+                <button class="seg-btn sq-pill" data-val="svg">SVG</button>
+              </div>
+
+              <!-- Compression (WebP / JPEG) -->
+              <div class="conditional-block" id="compressionBlock">
+                <div class="param-label-row">
+                  <label class="param-label" for="compressionRange">压缩率 (output_compression)</label>
+                  <span class="param-val" id="compressionVal">100%</span>
+                </div>
+                <input type="range" id="compressionRange" class="glass-range" min="0" max="100" value="100" />
+              </div>
+
+              <!-- GIF Options -->
+              <div class="conditional-block" id="gifBlock">
+                <div class="param-label-row">
+                  <label class="param-label" for="gifFrameCount">GIF 帧数 (frame_count)</label>
+                  <span class="param-val" id="gifFrameCountVal">9 帧</span>
+                </div>
+                <input type="range" id="gifFrameCount" class="glass-range" min="2" max="16" value="9" />
+                <div class="param-label-row" style="margin-top:4px;">
+                  <label class="param-label" for="gifFrameDuration">帧间隔 (frame_duration_ms)</label>
+                  <span class="param-val" id="gifFrameDurationVal">200 ms</span>
+                </div>
+                <input type="number" id="gifFrameDuration" class="field-input sq-inner" min="20" max="655350" step="10" value="200" />
+              </div>
+
+              <!-- SVG Options -->
+              <div class="conditional-block" id="svgBlock">
+                <div class="param-label-row">
+                  <label class="param-label" for="svgModelInput">SVG 作者模型 (svg.model，可选)</label>
+                </div>
+                <input type="text" id="svgModelInput" class="field-input sq-inner" placeholder="留空则使用接口默认" />
+                <div class="param-label-row" style="margin-top:4px;">
+                  <span class="param-label">SVG 推理强度 (svg.reasoning.effort)</span>
+                </div>
+                <button type="button" class="gselect-trigger sq-inner" id="svgEffortBtn" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="gselect-label" id="svgEffortLabel">默认（不传）</span>
+                  <svg class="gselect-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Background & Complexity -->
+            <div class="sq-card param-group">
+              <div class="param-label-row">
+                <span class="param-label">背景模式 (background)</span>
+                <span class="param-val" id="bgReadout">auto</span>
+              </div>
+              <div class="seg-grid glide-track sq-pill" id="bgGroup">
+                <button class="seg-btn sq-pill active" data-val="auto">auto</button>
+                <button class="seg-btn sq-pill" data-val="opaque">不透明</button>
+                <button class="seg-btn sq-pill" data-val="transparent">透明</button>
+              </div>
+              <div id="bgFormatWarn" style="display:none;font-size:11px;color:var(--status-amber);">透明背景需配合 PNG 或 WebP 输出格式使用。</div>
+
+              <div class="param-label-row" style="margin-top:6px;">
+                <span class="param-label">构图规划复杂度 (complexity)</span>
+                <span class="param-val" id="complexityReadout">默认</span>
+              </div>
+              <div class="seg-grid glide-track sq-pill" id="complexityGroup">
+                <button class="seg-btn sq-pill active" data-val="">默认</button>
+                <button class="seg-btn sq-pill" data-val="low">low</button>
+                <button class="seg-btn sq-pill" data-val="medium">medium</button>
+                <button class="seg-btn sq-pill" data-val="high">high</button>
+              </div>
+            </div>
+
+            <!-- Edit Mode Input Fidelity -->
+            <div class="sq-card param-group" id="fidelityGroupCard" style="display:none;">
+              <div class="param-label-row">
+                <span class="param-label">原图忠实度 (input_fidelity)</span>
+                <span class="param-val" id="fidelityReadout">默认</span>
+              </div>
+              <div class="seg-grid glide-track sq-pill" id="fidelityGroup">
+                <button class="seg-btn sq-pill active" data-val="">默认</button>
+                <button class="seg-btn sq-pill" data-val="low">low</button>
+                <button class="seg-btn sq-pill" data-val="high">high（高还原）</button>
+              </div>
+            </div>
+
+            <!-- Count, Moderation & Streaming -->
+            <div class="sq-card param-group">
+              <div class="param-label-row">
+                <label class="param-label" for="countRange">生成数量 (n)</label>
+                <span class="param-val" id="countVal">1 张</span>
+              </div>
+              <input type="range" id="countRange" class="glass-range" min="1" max="10" value="1" />
+
+              <div class="param-label-row" style="margin-top:6px;">
+                <span class="param-label">审核严格度 (moderation)</span>
+                <span class="param-val" id="moderationReadout">auto</span>
+              </div>
+              <div class="seg-grid glide-track sq-pill" id="moderationGroup">
+                <button class="seg-btn sq-pill active" data-val="auto">auto</button>
+                <button class="seg-btn sq-pill" data-val="low">low（宽松）</button>
+              </div>
+
+              <div class="toggle-row" style="margin-top:6px;">
+                <div>
+                  <div class="param-label">流式渐进渲染 (stream)</div>
+                  <div style="font-size:11px;color:var(--text-tertiary);">实时显示生成过程图（GIF/SVG 除外）</div>
+                </div>
+                <button class="ios-switch" id="streamSwitch" role="switch" aria-checked="false" aria-label="开启流式生成"></button>
+              </div>
+
+              <div class="conditional-block" id="partialBlock">
+                <div class="param-label-row">
+                  <span class="param-label">过程预览图数 (partial_images)</span>
+                  <span class="param-val" id="partialReadout">2</span>
+                </div>
+                <div class="seg-grid glide-track sq-pill" id="partialGroup">
+                  <button class="seg-btn sq-pill" data-val="0">0</button>
+                  <button class="seg-btn sq-pill" data-val="1">1</button>
+                  <button class="seg-btn sq-pill active" data-val="2">2</button>
+                  <button class="seg-btn sq-pill" data-val="3">3</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Advanced / Legacy Parameters -->
+            <div class="sq-card param-group">
+              <button class="collapsible-trigger" id="advancedToggleBtn" aria-expanded="false">
+                <span>高级与旧版兼容参数</span>
+                <svg id="advancedChevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transition:transform 0.18s ease;"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="collapsible-body" id="advancedBody">
+                <div>
+                  <label class="param-label" for="safetyIdInput" style="display:block;margin-bottom:5px;">安全标识 (safety_identifier)</label>
+                  <input type="text" id="safetyIdInput" class="field-input sq-inner" maxlength="128" placeholder="可选，用于组织安全审计哈希 ID" />
+                </div>
+                <div>
+                  <label class="param-label" for="userParamInput" style="display:block;margin-bottom:5px;">用户标识 (user，旧版回退)</label>
+                  <input type="text" id="userParamInput" class="field-input sq-inner" placeholder="可选，当 safety_identifier 为空时生效" />
+                </div>
+                <div>
+                  <span class="param-label" style="display:block;margin-bottom:5px;">风格 (style，仅 DALL·E 3 兼容)</span>
+                  <button type="button" class="gselect-trigger sq-inner" id="legacyStyleBtn" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="gselect-label" id="legacyStyleLabel">不发送（GPT Image 推荐）</span>
+                    <svg class="gselect-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                  </button>
+                </div>
+                <div>
+                  <span class="param-label" style="display:block;margin-bottom:5px;">返回格式 (response_format，旧版兼容)</span>
+                  <button type="button" class="gselect-trigger sq-inner" id="legacyRespFormatBtn" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="gselect-label" id="legacyRespFormatLabel">不发送（GPT Image 默认 b64_json）</span>
+                    <svg class="gselect-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                  </button>
+                </div>
+                <div>
+                  <span class="param-label" style="display:block;margin-bottom:5px;">DALL·E 质量覆盖 (standard / hd)</span>
+                  <button type="button" class="gselect-trigger sq-inner" id="legacyQualityBtn" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="gselect-label" id="legacyQualityLabel">不覆盖（使用上方 quality）</span>
+                    <svg class="gselect-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- VIEW 2: GALLERY MANAGEMENT -->
+    <main class="view" id="viewGallery">
+      <div class="gallery-shell">
+        <div class="sq-panel gallery-toolbar" data-sq-r="32">
+          <div class="gallery-filters">
+            <div class="search-box">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="gallerySearchInput" class="field-input sq-pill" placeholder="搜索提示词或模型名称…" />
+            </div>
+            <button type="button" class="gselect-trigger sq-pill" id="galleryModelFilterBtn" style="width:auto;min-width:140px;" aria-haspopup="listbox" aria-expanded="false">
+              <span class="gselect-label" id="galleryModelFilterLabel">全部模型</span>
+              <svg class="gselect-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <button type="button" class="gselect-trigger sq-pill" id="galleryFormatFilterBtn" style="width:auto;min-width:112px;" aria-haspopup="listbox" aria-expanded="false">
+              <span class="gselect-label" id="galleryFormatFilterLabel">全部格式</span>
+              <svg class="gselect-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <button type="button" class="gselect-trigger sq-pill" id="gallerySortBtn" style="width:auto;min-width:112px;" aria-haspopup="listbox" aria-expanded="false">
+              <span class="gselect-label" id="gallerySortLabel">最新优先</span>
+              <svg class="gselect-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+          </div>
+
+          <div class="gallery-actions">
+            <span id="storageStatLabel" style="font-size:11.5px;color:var(--text-tertiary);font-family:var(--font-mono);">共 0 张</span>
+            <button class="btn btn-sm sq-pill" id="toggleBatchBtn">批量管理</button>
+            <button class="btn btn-sm sq-pill" id="selectAllBtn" style="display:none;">全选</button>
+            <button class="btn btn-sm btn-danger sq-pill" id="batchDeleteBtn" style="display:none;">删除所选 (0)</button>
+            <button class="btn btn-sm btn-danger sq-pill" id="clearAllGalleryBtn">清空图库</button>
+          </div>
+        </div>
+
+        <div class="sq-panel gallery-empty" id="galleryEmpty" data-sq-r="36">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" style="color:var(--text-tertiary);"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <h3>图库目前为空</h3>
+          <p>在创作台生成图像后，作品与完整参数会自动保存在本地浏览器数据库中，方便随时浏览、删除与一键复用提示词。</p>
+          <button class="btn btn-primary sq-pill" id="goStudioFromEmptyBtn">前往创作台</button>
+        </div>
+
+        <div class="gallery-grid" id="galleryGrid"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- FLOATING PORTAL FOR CUSTOM ANIMATED DROPDOWNS -->
+  <div class="gselect-portal" id="glassDropdownPortal" role="listbox" aria-hidden="true">
+    <div class="gselect-list" id="glassDropdownList"></div>
+    <div class="gselect-footer" id="glassDropdownFooter" style="display:none;"></div>
+  </div>
+
+  <!-- MODEL MANAGER MODAL -->
+  <div class="modal-backdrop" id="modelMgrModal" role="dialog" aria-modal="true" aria-labelledby="modelMgrTitle">
+    <div class="sq-panel modal-card" data-sq-r="36">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="modelMgrTitle">模型管理</h2>
+          <p style="font-size:12px;color:var(--text-secondary);margin-top:2px;">添加中转站自定义模型，自由开关显示或删除不需要的预设模型。</p>
+        </div>
+        <button class="icon-btn sq-pill" id="closeModelMgrBtn" aria-label="关闭模型管理">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Add Custom Model -->
+      <div class="sq-card param-group">
+        <div class="param-label-row">
+          <span class="param-label">添加自定义模型</span>
+          <button class="chip-btn sq-pill" id="fetchModelsBtn" style="padding:3px 10px;font-size:11px;">从当前接口拉取</button>
+        </div>
+        <div class="model-add-row">
+          <input type="text" id="newModelIdInput" class="field-input sq-inner" placeholder="模型 ID，如 gpt-image-1 / flux-pro" />
+          <input type="text" id="newModelNoteInput" class="field-input sq-inner" placeholder="备注说明（可选）" />
+          <button class="btn btn-primary btn-sm sq-pill" id="addModelBtn">添加</button>
+        </div>
+      </div>
+
+      <!-- Model Registry List -->
+      <div class="sq-card param-group">
+        <div class="param-label-row">
+          <span class="param-label">已配置模型列表（开关控制是否在下拉菜单中显示）</span>
+          <span class="param-val" id="modelMgrCountLabel">0 / 0 显示</span>
+        </div>
+        <div class="model-list" id="modelMgrList"></div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-sm sq-pill" id="resetDefaultModelsBtn">恢复默认预设</button>
+        <button class="btn btn-primary sq-pill" id="doneModelMgrBtn">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL (API Key, Base URL, Relay Profiles) -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="sq-panel modal-card" data-sq-r="36">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="settingsModalTitle">API 与中转站配置</h2>
+          <p style="font-size:12px;color:var(--text-secondary);margin-top:2px;">配置仅保存在当前浏览器本地，直接请求你填写的接口地址。</p>
+        </div>
+        <button class="icon-btn sq-pill" id="closeSettingsBtn" aria-label="关闭设置">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="sq-card param-group">
+        <div class="param-label-row">
+          <span class="param-label">已保存配置预设</span>
+          <button class="chip-btn sq-pill" id="addNewProfileBtn">+ 新建预设</button>
+        </div>
+        <div class="profile-bar" id="profileBar"></div>
+      </div>
+
+      <div class="sq-card param-group" style="gap:10px;">
+        <div>
+          <label class="param-label" for="profileNameInput" style="display:block;margin-bottom:5px;">预设名称</label>
+          <input type="text" id="profileNameInput" class="field-input sq-inner" placeholder="例如：主用中转站 / OpenAI 官方" />
+        </div>
+        <div>
+          <label class="param-label" for="baseUrlInput" style="display:block;margin-bottom:5px;">Base URL（支持中转站域名）</label>
+          <input type="url" id="baseUrlInput" class="field-input sq-inner" placeholder="https://api.openai.com/v1" />
+        </div>
+        <div class="endpoint-preview sq-inner" id="resolvedUrlPreview">
+          实际请求地址：https://api.openai.com/v1/images/generations
+        </div>
+        <div>
+          <label class="param-label" for="apiKeyInput" style="display:block;margin-bottom:5px;">API Key</label>
+          <div style="display:flex;gap:6px;">
+            <input type="password" id="apiKeyInput" class="field-input sq-inner" placeholder="sk-..." autocomplete="off" />
+            <button class="btn btn-sm sq-pill" id="toggleKeyVisBtn" type="button">显示</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="testResultBox" style="display:none;padding:10px 14px;font-size:12px;" class="sq-inner"></div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm sq-pill" id="testConnBtn">测试连接 / 拉取模型</button>
+          <button class="btn btn-sm btn-danger sq-pill" id="deleteProfileBtn">删除此预设</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn sq-pill" id="cancelSettingsBtn">取消</button>
+          <button class="btn btn-primary sq-pill" id="saveSettingsBtn">保存并应用</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX MODAL -->
+  <div class="modal-backdrop" id="lightboxModal" role="dialog" aria-modal="true" aria-label="图像详情预览">
+    <div class="sq-panel lightbox-card" data-sq-r="36">
+      <div class="lightbox-media sq-card" id="lightboxMedia">
+        <img id="lightboxImg" src="" alt="生成图像预览" />
+      </div>
+      <div class="lightbox-info">
+        <div class="modal-header">
+          <span class="modal-title" style="font-size:15px;">图像详情</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm sq-pill" id="lightboxCheckerBtn">棋盘格</button>
+            <button class="icon-btn sq-pill" id="closeLightboxBtn" aria-label="关闭预览">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="param-label-row" style="margin-bottom:5px;">
+            <span class="param-label">提示词 (Prompt)</span>
+            <button class="chip-btn sq-pill" id="lbCopyPromptBtn">复制</button>
+          </div>
+          <div class="lightbox-prompt-box sq-inner" id="lbPromptText"></div>
+        </div>
+
+        <div id="lbRevisedWrap" style="display:none;">
+          <div class="param-label" style="margin-bottom:5px;">模型改写提示词 (revised_prompt)</div>
+          <div class="lightbox-prompt-box sq-inner" id="lbRevisedText" style="color:var(--text-secondary);"></div>
+        </div>
+
+        <div class="meta-kv-grid" id="lbMetaGrid"></div>
+
+        <div style="display:flex;flex-direction:column;gap:7px;margin-top:auto;padding-top:6px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+            <button class="btn btn-primary btn-sm sq-pill" id="lbReusePromptBtn">复用提示词</button>
+            <button class="btn btn-sm sq-pill" id="lbReuseAllBtn">复用全部参数</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+            <button class="btn btn-sm sq-pill" id="lbSendEditBtn">作为参考图编辑</button>
+            <button class="btn btn-sm sq-pill" id="lbDownloadBtn">下载原图</button>
+          </div>
+          <button class="btn btn-sm btn-danger sq-pill" id="lbDeleteBtn">从图库删除</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRM MODAL -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="sq-panel modal-card" data-sq-r="32" style="max-width:400px;">
+      <h3 class="modal-title" id="confirmTitle">确认操作</h3>
+      <p id="confirmMessage" style="font-size:13px;color:var(--text-secondary);line-height:1.6;"></p>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+        <button class="btn sq-pill" id="confirmCancelBtn">取消</button>
+        <button class="btn btn-danger sq-pill" id="confirmOkBtn">确认删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ============================================================
+         0. EXACT iOS CONTINUOUS BÉZIER SQUIRCLE ENGINE
+      ============================================================ */
+      function buildSquirclePath(w, h, rRaw, inset) {
+        const x0 = inset;
+        const y0 = inset;
+        const bw = Math.max(2, w - inset * 2);
+        const bh = Math.max(2, h - inset * 2);
+        const r = Math.min(rRaw, bw / 2, bh / 2);
+        const x1 = x0 + bw;
+        const y1 = y0 + bh;
+
+        const a = 0.155 * r;
+        const b = 0.314 * r;
+        const c = 0.462 * r;
+        const d = 0.578 * r;
+        const e = 0.691 * r;
+        const f = 0.776 * r;
+        const g = 0.861 * r;
+        const k = 0.923 * r;
+        const m = 0.957 * r;
+
+        const cxR = x1 - r;
+        const cxL = x0 + r;
+        const cyT = y0 + r;
+        const cyB = y1 - r;
+        const p = (v) => v.toFixed(2);
+
+        return [
+          `M ${p(cxR)},${p(y0)}`,
+          `C ${p(cxR + a)},${p(y0)} ${p(cxR + b)},${p(y0)} ${p(cxR + c)},${p(cyT - m)}`,
+          `C ${p(cxR + d)},${p(cyT - k)} ${p(cxR + e)},${p(cyT - g)} ${p(cxR + f)},${p(cyT - f)}`,
+          `C ${p(cxR + g)},${p(cyT - e)} ${p(cxR + k)},${p(cyT - d)} ${p(cxR + m)},${p(cyT - c)}`,
+          `C ${p(x1)},${p(cyT - b)} ${p(x1)},${p(cyT - a)} ${p(x1)},${p(cyT)}`,
+          `L ${p(x1)},${p(cyB)}`,
+          `C ${p(x1)},${p(cyB + a)} ${p(x1)},${p(cyB + b)} ${p(cxR + m)},${p(cyB + c)}`,
+          `C ${p(cxR + k)},${p(cyB + d)} ${p(cxR + g)},${p(cyB + e)} ${p(cxR + f)},${p(cyB + f)}`,
+          `C ${p(cxR + e)},${p(cyB + g)} ${p(cxR + d)},${p(cyB + k)} ${p(cxR + c)},${p(cyB + m)}`,
+          `C ${p(cxR + b)},${p(y1)} ${p(cxR + a)},${p(y1)} ${p(cxR)},${p(y1)}`,
+          `L ${p(cxL)},${p(y1)}`,
+          `C ${p(cxL - a)},${p(y1)} ${p(cxL - b)},${p(y1)} ${p(cxL - c)},${p(cyB + m)}`,
+          `C ${p(cxL - d)},${p(cyB + k)} ${p(cxL - e)},${p(cyB + g)} ${p(cxL - f)},${p(cyB + f)}`,
+          `C ${p(cxL - g)},${p(cyB + e)} ${p(cxL - k)},${p(cyB + d)} ${p(cxL - m)},${p(cyB + c)}`,
+          `C ${p(x0)},${p(cyB + b)} ${p(x0)},${p(cyB + a)} ${p(x0)},${p(cyB)}`,
+          `L ${p(x0)},${p(cyT)}`,
+          `C ${p(x0)},${p(cyT - a)} ${p(x0)},${p(cyT - b)} ${p(cxL - m)},${p(cyT - c)}`,
+          `C ${p(cxL - k)},${p(cyT - d)} ${p(cxL - g)},${p(cyT - e)} ${p(cxL - f)},${p(cyT - f)}`,
+          `C ${p(cxL - e)},${p(cyT - g)} ${p(cxL - d)},${p(cyT - k)} ${p(cxL - c)},${p(cyT - m)}`,
+          `C ${p(cxL - b)},${p(y0)} ${p(cxL - a)},${p(y0)} ${p(cxL)},${p(y0)}`,
+          'Z'
+        ].join(' ');
+      }
+
+      let sqObserver = null;
+
+      function updateSquircleElement(el) {
+        const rect = el.getBoundingClientRect();
+        const w = rect.width;
+        const h = rect.height;
+        if (w < 4 || h < 4) return;
+
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+        if (el.classList.contains('sq-panel')) {
+          const r = Number(el.dataset.sqR) || 36;
+          const d = buildSquirclePath(w, h, r, 0.75);
+          const fillGrad = isDark
+            ? '<linearGradient id="f" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#383E47" stop-opacity="0.64"/><stop offset="50%" stop-color="#262B33" stop-opacity="0.60"/><stop offset="100%" stop-color="#1C2026" stop-opacity="0.68"/></linearGradient>'
+            : '<linearGradient id="f" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.94"/><stop offset="52%" stop-color="#FAFBFD" stop-opacity="0.86"/><stop offset="100%" stop-color="#F2F4F8" stop-opacity="0.90"/></linearGradient>';
+          const rimGrad = isDark
+            ? '<linearGradient id="r" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.42"/><stop offset="35%" stop-color="#FFFFFF" stop-opacity="0.18"/><stop offset="70%" stop-color="#FFFFFF" stop-opacity="0.12"/><stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.32"/></linearGradient>'
+            : '<linearGradient id="r" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="1"/><stop offset="40%" stop-color="#D7DCE6" stop-opacity="0.72"/><stop offset="75%" stop-color="#CDD3DF" stop-opacity="0.58"/><stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.92"/></linearGradient>';
+          const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" width="${w.toFixed(1)}" height="${h.toFixed(1)}" viewBox="0 0 ${w.toFixed(1)} ${h.toFixed(1)}" preserveAspectRatio="none"><defs>${fillGrad}${rimGrad}</defs><path d="${d}" fill="url(#f)" stroke="url(#r)" stroke-width="1.25"/></svg>`;
+          el.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svgStr)}")`;
+        }
+
+        if (el.dataset.sqClip) {
+          const r = Number(el.dataset.sqClip) || 20;
+          el.style.clipPath = `path('${buildSquirclePath(w, h, r, 0)}')`;
+        }
+      }
+
+      function observeSquircle(el) {
+        if (!sqObserver && typeof ResizeObserver !== 'undefined') {
+          sqObserver = new ResizeObserver((entries) => {
+            for (const entry of entries) updateSquircleElement(entry.target);
+          });
+        }
+        if (sqObserver) sqObserver.observe(el);
+        updateSquircleElement(el);
+      }
+
+      function refreshAllSquircles() {
+        document.querySelectorAll('.sq-panel, [data-sq-clip]').forEach(el => updateSquircleElement(el));
+      }
+
+      function initSquircles() {
+        document.querySelectorAll('.sq-panel, [data-sq-clip]').forEach(el => observeSquircle(el));
+      }
+
+      /* ============================================================
+         0.5 iOS GLIDING PILL / TILE ENGINE (Fast spring fly-over)
+      ============================================================ */
+      function ensureGlidePill(container) {
+        let pill = container.querySelector(':scope > .glide-pill');
+        if (!pill) {
+          pill = document.createElement('div');
+          pill.className = 'glide-pill' + (container.dataset.glideType === 'tile' ? ' glide-tile' : '');
+          pill.setAttribute('aria-hidden', 'true');
+          container.insertBefore(pill, container.firstChild);
+        }
+        return pill;
+      }
+
+      function syncGlidePill(container, animate) {
+        if (!container) return;
+        const pill = ensureGlidePill(container);
+        const activeBtn = container.querySelector(':scope > button.active');
+        if (!activeBtn || activeBtn.offsetWidth === 0 || activeBtn.offsetHeight === 0) {
+          pill.style.opacity = '0';
+          return;
+        }
+        const x = activeBtn.offsetLeft;
+        const y = activeBtn.offsetTop;
+        const w = activeBtn.offsetWidth;
+        const h = activeBtn.offsetHeight;
+
+        if (!animate || pill.style.opacity === '0' || !pill.dataset.placed) {
+          pill.classList.add('no-anim');
+          pill.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+          pill.style.width = `${w}px`;
+          pill.style.height = `${h}px`;
+          pill.style.opacity = '1';
+          pill.dataset.placed = '1';
+          void pill.offsetWidth;
+          pill.classList.remove('no-anim');
+        } else {
+          pill.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+          pill.style.width = `${w}px`;
+          pill.style.height = `${h}px`;
+          pill.style.opacity = '1';
+        }
+      }
+
+      function syncAllGlides(animate) {
+        document.querySelectorAll('.glide-track').forEach(track => syncGlidePill(track, animate));
+      }
+
+      /* ============================================================
+         1. SAFE STORAGE, MODEL REGISTRY & INDEXEDDB
+      ============================================================ */
+      const LS_PROFILES = 'prism_img_profiles_v1';
+      const LS_ACTIVE_PROFILE = 'prism_img_active_profile_v1';
+      const LS_THEME = 'prism_img_theme_v2';
+      const LS_MODELS = 'prism_img_models_v1';
+
+      function safeGetLS(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function safeSetLS(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) { /* ignore quota or sandbox restrictions */ }
+      }
+
+      const DEFAULT_MODELS = [
+        { id: 'gpt-image-2.6-sunburst', note: '高精细与一致编辑', group: 'GPT Image 2.6', enabled: true, custom: false },
+        { id: 'gpt-image-2.6-flare', note: '极速迭代', group: 'GPT Image 2.6', enabled: true, custom: false },
+        { id: 'gpt-image-2.5-sunburst', note: '2.5 精细版', group: 'GPT Image 2.5 / 2', enabled: true, custom: false },
+        { id: 'gpt-image-2.5-flare', note: '2.5 极速版', group: 'GPT Image 2.5 / 2', enabled: true, custom: false },
+        { id: 'gpt-image-2', note: '通用二代模型', group: 'GPT Image 2.5 / 2', enabled: true, custom: false },
+        { id: 'chatgpt-image-latest', note: '最新图像快照', group: 'GPT Image 2.5 / 2', enabled: true, custom: false },
+        { id: 'gpt-image-1.5', note: '中转站常用', group: '经典与兼容模型', enabled: true, custom: false },
+        { id: 'gpt-image-1', note: '中转站常用', group: '经典与兼容模型', enabled: true, custom: false },
+        { id: 'gpt-image-1-mini', note: '轻量快速', group: '经典与兼容模型', enabled: true, custom: false },
+        { id: 'dall-e-3', note: '旧版兼容', group: '经典与兼容模型', enabled: false, custom: false },
+        { id: 'dall-e-2', note: '旧版兼容', group: '经典与兼容模型', enabled: false, custom: false }
+      ];
+
+      let modelRegistry = safeGetLS(LS_MODELS, null);
+      if (!Array.isArray(modelRegistry) || modelRegistry.length === 0) {
+        modelRegistry = JSON.parse(JSON.stringify(DEFAULT_MODELS));
+      }
+
+      function saveModels() {
+        safeSetLS(LS_MODELS, modelRegistry);
+      }
+
+      function getEnabledModels() {
+        return modelRegistry.filter(m => m.enabled);
+      }
+
+      const DB_NAME = 'PrismGPTImageStudioDB';
+      const DB_VERSION = 1;
+      const STORE_NAME = 'images';
+      let dbInstance = null;
+      let memoryGalleryFallback = [];
+
+      function openDB() {
+        return new Promise((resolve) => {
+          if (dbInstance) return resolve(dbInstance);
+          try {
+            if (!window.indexedDB) return resolve(null);
+            const req = indexedDB.open(DB_NAME, DB_VERSION);
+            req.onupgradeneeded = (ev) => {
+              const db = ev.target.result;
+              if (!db.objectStoreNames.contains(STORE_NAME)) {
+                const store = db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                store.createIndex('createdAt', 'createdAt', { unique: false });
+              }
+            };
+            req.onsuccess = (ev) => { dbInstance = ev.target.result; resolve(dbInstance); };
+            req.onerror = () => resolve(null);
+          } catch (e) { resolve(null); }
+        });
+      }
+
+      async function dbGetAll() {
+        const db = await openDB();
+        if (!db) return [...memoryGalleryFallback];
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const req = tx.objectStore(STORE_NAME).getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => resolve([...memoryGalleryFallback]);
+          } catch (e) { resolve([...memoryGalleryFallback]); }
+        });
+      }
+
+      async function dbPut(record) {
+        const db = await openDB();
+        if (!db) {
+          memoryGalleryFallback = [record, ...memoryGalleryFallback.filter(x => x.id !== record.id)];
+          return;
+        }
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).put(record);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch (e) { resolve(); }
+        });
+      }
+
+      async function dbDeleteMany(ids) {
+        const idSet = new Set(ids);
+        memoryGalleryFallback = memoryGalleryFallback.filter(x => !idSet.has(x.id));
+        const db = await openDB();
+        if (!db) return;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            const store = tx.objectStore(STORE_NAME);
+            ids.forEach(id => store.delete(id));
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch (e) { resolve(); }
+        });
+      }
+
+      async function dbClearAll() {
+        memoryGalleryFallback = [];
+        const db = await openDB();
+        if (!db) return;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).clear();
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch (e) { resolve(); }
+        });
+      }
+
+      /* ============================================================
+         2. APPLICATION STATE
+      ============================================================ */
+      const DEFAULT_PROFILES = [
+        { id: 'default-openai', name: 'OpenAI 官方', baseUrl: 'https://api.openai.com/v1', apiKey: '' },
+        { id: 'custom-relay', name: '自定义中转站', baseUrl: '', apiKey: '' }
+      ];
+
+      let profiles = safeGetLS(LS_PROFILES, null);
+      if (!Array.isArray(profiles) || profiles.length === 0) {
+        profiles = JSON.parse(JSON.stringify(DEFAULT_PROFILES));
+      }
+      let activeProfileId = safeGetLS(LS_ACTIVE_PROFILE, profiles[0].id);
+      if (!profiles.some(p => p.id === activeProfileId)) activeProfileId = profiles[0].id;
+
+      const initialEnabled = getEnabledModels();
+      const state = {
+        view: 'studio',
+        mode: 'generate',
+        model: initialEnabled.length ? initialEnabled[0].id : 'gpt-image-2.6-sunburst',
+        sizeMode: 'auto',
+        customW: 1536,
+        customH: 1024,
+        quality: 'auto',
+        outputFormat: 'png',
+        outputCompression: 100,
+        frameCount: 9,
+        frameDurationMs: 200,
+        svgModel: '',
+        svgEffort: '',
+        background: 'auto',
+        complexity: '',
+        inputFidelity: '',
+        n: 1,
+        moderation: 'auto',
+        stream: false,
+        partialImages: 2,
+        safetyIdentifier: '',
+        userParam: '',
+        legacyStyle: '',
+        legacyRespFormat: '',
+        legacyQuality: '',
+
+        refImages: [],
+        maskFile: null,
+
+        stageChecker: false,
+        stageResults: [],
+        isGenerating: false,
+        abortController: null,
+        timerInterval: null,
+
+        gallery: [],
+        galleryModelFilter: 'all',
+        galleryFormatFilter: 'all',
+        gallerySort: 'newest',
+        batchMode: false,
+        selectedIds: new Set(),
+        lightboxItemId: null,
+        lightboxChecker: false,
+
+        editingProfileId: activeProfileId
+      };
+
+      /* ============================================================
+         3. DOM REFERENCES
+      ============================================================ */
+      const $ = (id) => document.getElementById(id);
+
+      const els = {
+        navTrack: $('navTrack'),
+        tabStudio: $('tabStudio'),
+        tabGallery: $('tabGallery'),
+        viewStudio: $('viewStudio'),
+        viewGallery: $('viewGallery'),
+        galleryCountBadge: $('galleryCountBadge'),
+        openSettingsBtn: $('openSettingsBtn'),
+        apiStatusDot: $('apiStatusDot'),
+        apiStatusLabel: $('apiStatusLabel'),
+        themeToggleBtn: $('themeToggleBtn'),
+        themeIconSun: $('themeIconSun'),
+        themeIconMoon: $('themeIconMoon'),
+        themeLabelText: $('themeLabelText'),
+
+        modeTrack: $('modeTrack'),
+        modeGenBtn: $('modeGenBtn'),
+        modeEditBtn: $('modeEditBtn'),
+        editZone: $('editZone'),
+        refThumbsContainer: $('refThumbsContainer'),
+        refFileInput: $('refFileInput'),
+        refCountHint: $('refCountHint'),
+        maskFileInput: $('maskFileInput'),
+        maskFileName: $('maskFileName'),
+        clearMaskBtn: $('clearMaskBtn'),
+        promptInput: $('promptInput'),
+        charCount: $('charCount'),
+        promptChips: $('promptChips'),
+        togglePayloadBtn: $('togglePayloadBtn'),
+        clearPromptBtn: $('clearPromptBtn'),
+        cancelGenBtn: $('cancelGenBtn'),
+        generateBtn: $('generateBtn'),
+        generateBtnText: $('generateBtnText'),
+        payloadDrawer: $('payloadDrawer'),
+        payloadEndpointLabel: $('payloadEndpointLabel'),
+        payloadPre: $('payloadPre'),
+        copyPayloadBtn: $('copyPayloadBtn'),
+        copyCurlBtn: $('copyCurlBtn'),
+
+        stageSummaryPill: $('stageSummaryPill'),
+        toggleStageCheckerBtn: $('toggleStageCheckerBtn'),
+        stageClearBtn: $('stageClearBtn'),
+        stageLoading: $('stageLoading'),
+        loadingStatusText: $('loadingStatusText'),
+        loadingTimer: $('loadingTimer'),
+        stageEmpty: $('stageEmpty'),
+        stageRatioBox: $('stageRatioBox'),
+        outputGrid: $('outputGrid'),
+
+        inspectorScroll: $('inspectorScroll'),
+        openModelMgrBtn: $('openModelMgrBtn'),
+        modelDropdownBtn: $('modelDropdownBtn'),
+        modelDropdownLabel: $('modelDropdownLabel'),
+        sizeGrid: $('sizeGrid'),
+        sizeReadout: $('sizeReadout'),
+        customSizeBox: $('customSizeBox'),
+        customW: $('customW'),
+        customH: $('customH'),
+        customSizeHint: $('customSizeHint'),
+        snap16Btn: $('snap16Btn'),
+
+        qualityGroup: $('qualityGroup'),
+        qualityReadout: $('qualityReadout'),
+        formatGroup: $('formatGroup'),
+        formatReadout: $('formatReadout'),
+        compressionBlock: $('compressionBlock'),
+        compressionRange: $('compressionRange'),
+        compressionVal: $('compressionVal'),
+        gifBlock: $('gifBlock'),
+        gifFrameCount: $('gifFrameCount'),
+        gifFrameCountVal: $('gifFrameCountVal'),
+        gifFrameDuration: $('gifFrameDuration'),
+        gifFrameDurationVal: $('gifFrameDurationVal'),
+        svgBlock: $('svgBlock'),
+        svgModelInput: $('svgModelInput'),
+        svgEffortBtn: $('svgEffortBtn'),
+        svgEffortLabel: $('svgEffortLabel'),
+
+        bgGroup: $('bgGroup'),
+        bgReadout: $('bgReadout'),
+        bgFormatWarn: $('bgFormatWarn'),
+        complexityGroup: $('complexityGroup'),
+        complexityReadout: $('complexityReadout'),
+        fidelityGroupCard: $('fidelityGroupCard'),
+        fidelityGroup: $('fidelityGroup'),
+        fidelityReadout: $('fidelityReadout'),
+
+        countRange: $('countRange'),
+        countVal: $('countVal'),
+        moderationGroup: $('moderationGroup'),
+        moderationReadout: $('moderationReadout'),
+        streamSwitch: $('streamSwitch'),
+        partialBlock: $('partialBlock'),
+        partialGroup: $('partialGroup'),
+        partialReadout: $('partialReadout'),
+
+        advancedToggleBtn: $('advancedToggleBtn'),
+        advancedChevron: $('advancedChevron'),
+        advancedBody: $('advancedBody'),
+        safetyIdInput: $('safetyIdInput'),
+        userParamInput: $('userParamInput'),
+        legacyStyleBtn: $('legacyStyleBtn'),
+        legacyStyleLabel: $('legacyStyleLabel'),
+        legacyRespFormatBtn: $('legacyRespFormatBtn'),
+        legacyRespFormatLabel: $('legacyRespFormatLabel'),
+        legacyQualityBtn: $('legacyQualityBtn'),
+        legacyQualityLabel: $('legacyQualityLabel'),
+
+        gallerySearchInput: $('gallerySearchInput'),
+        galleryModelFilterBtn: $('galleryModelFilterBtn'),
+        galleryModelFilterLabel: $('galleryModelFilterLabel'),
+        galleryFormatFilterBtn: $('galleryFormatFilterBtn'),
+        galleryFormatFilterLabel: $('galleryFormatFilterLabel'),
+        gallerySortBtn: $('gallerySortBtn'),
+        gallerySortLabel: $('gallerySortLabel'),
+        storageStatLabel: $('storageStatLabel'),
+        toggleBatchBtn: $('toggleBatchBtn'),
+        selectAllBtn: $('selectAllBtn'),
+        batchDeleteBtn: $('batchDeleteBtn'),
+        clearAllGalleryBtn: $('clearAllGalleryBtn'),
+        galleryEmpty: $('galleryEmpty'),
+        goStudioFromEmptyBtn: $('goStudioFromEmptyBtn'),
+        galleryGrid: $('galleryGrid'),
+
+        dropdownPortal: $('glassDropdownPortal'),
+        dropdownList: $('glassDropdownList'),
+        dropdownFooter: $('glassDropdownFooter'),
+
+        modelMgrModal: $('modelMgrModal'),
+        closeModelMgrBtn: $('closeModelMgrBtn'),
+        doneModelMgrBtn: $('doneModelMgrBtn'),
+        fetchModelsBtn: $('fetchModelsBtn'),
+        newModelIdInput: $('newModelIdInput'),
+        newModelNoteInput: $('newModelNoteInput'),
+        addModelBtn: $('addModelBtn'),
+        modelMgrCountLabel: $('modelMgrCountLabel'),
+        modelMgrList: $('modelMgrList'),
+        resetDefaultModelsBtn: $('resetDefaultModelsBtn'),
+
+        settingsModal: $('settingsModal'),
+        closeSettingsBtn: $('closeSettingsBtn'),
+        cancelSettingsBtn: $('cancelSettingsBtn'),
+        saveSettingsBtn: $('saveSettingsBtn'),
+        profileBar: $('profileBar'),
+        addNewProfileBtn: $('addNewProfileBtn'),
+        deleteProfileBtn: $('deleteProfileBtn'),
+        profileNameInput: $('profileNameInput'),
+        baseUrlInput: $('baseUrlInput'),
+        apiKeyInput: $('apiKeyInput'),
+        toggleKeyVisBtn: $('toggleKeyVisBtn'),
+        resolvedUrlPreview: $('resolvedUrlPreview'),
+        testConnBtn: $('testConnBtn'),
+        testResultBox: $('testResultBox'),
+
+        lightboxModal: $('lightboxModal'),
+        lightboxMedia: $('lightboxMedia'),
+        lightboxImg: $('lightboxImg'),
+        lightboxCheckerBtn: $('lightboxCheckerBtn'),
+        closeLightboxBtn: $('closeLightboxBtn'),
+        lbPromptText: $('lbPromptText'),
+        lbCopyPromptBtn: $('lbCopyPromptBtn'),
+        lbRevisedWrap: $('lbRevisedWrap'),
+        lbRevisedText: $('lbRevisedText'),
+        lbMetaGrid: $('lbMetaGrid'),
+        lbReusePromptBtn: $('lbReusePromptBtn'),
+        lbReuseAllBtn: $('lbReuseAllBtn'),
+        lbSendEditBtn: $('lbSendEditBtn'),
+        lbDownloadBtn: $('lbDownloadBtn'),
+        lbDeleteBtn: $('lbDeleteBtn'),
+
+        confirmModal: $('confirmModal'),
+        confirmTitle: $('confirmTitle'),
+        confirmMessage: $('confirmMessage'),
+        confirmCancelBtn: $('confirmCancelBtn'),
+        confirmOkBtn: $('confirmOkBtn'),
+
+        toastStack: $('toastStack')
+      };
+
+      /* ============================================================
+         4. CUSTOM ANIMATED DROPDOWN PORTAL ENGINE
+      ============================================================ */
+      let activeDropdownTrigger = null;
+
+      function closeGlassDropdown() {
+        if (activeDropdownTrigger) {
+          activeDropdownTrigger.classList.remove('open');
+          activeDropdownTrigger.setAttribute('aria-expanded', 'false');
+          activeDropdownTrigger = null;
+        }
+        els.dropdownPortal.classList.remove('open');
+        els.dropdownPortal.setAttribute('aria-hidden', 'true');
+      }
+
+      function openGlassDropdown(triggerEl, config) {
+        if (activeDropdownTrigger === triggerEl && els.dropdownPortal.classList.contains('open')) {
+          closeGlassDropdown();
+          return;
+        }
+        closeGlassDropdown();
+        activeDropdownTrigger = triggerEl;
+        triggerEl.classList.add('open');
+        triggerEl.setAttribute('aria-expanded', 'true');
+
+        els.dropdownList.innerHTML = '';
+        let lastGroup = null;
+        config.options.forEach(opt => {
+          if (opt.group && opt.group !== lastGroup) {
+            lastGroup = opt.group;
+            const grp = document.createElement('div');
+            grp.className = 'gselect-group-label';
+            grp.textContent = opt.group;
+            els.dropdownList.appendChild(grp);
+          }
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'gselect-item' + (opt.value === config.currentValue ? ' selected' : '');
+          btn.setAttribute('role', 'option');
+          btn.setAttribute('aria-selected', String(opt.value === config.currentValue));
+
+          const main = document.createElement('div');
+          main.className = 'gselect-item-main';
+          const title = document.createElement('span');
+          title.className = 'gselect-item-title';
+          title.textContent = opt.label;
+          main.appendChild(title);
+          if (opt.sub) {
+            const sub = document.createElement('span');
+            sub.className = 'gselect-item-sub';
+            sub.textContent = opt.sub;
+            main.appendChild(sub);
+          }
+          btn.appendChild(main);
+
+          if (opt.value === config.currentValue) {
+            const chk = document.createElement('span');
+            chk.className = 'gselect-check';
+            chk.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>';
+            btn.appendChild(chk);
+          }
+
+          btn.addEventListener('click', () => {
+            config.onSelect(opt.value);
+            closeGlassDropdown();
+          });
+          els.dropdownList.appendChild(btn);
+        });
+
+        if (config.footerAction) {
+          els.dropdownFooter.style.display = 'block';
+          els.dropdownFooter.innerHTML = '';
+          const fBtn = document.createElement('button');
+          fBtn.type = 'button';
+          fBtn.className = 'gselect-footer-btn';
+          fBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span>${escapeHtml(config.footerAction.label)}</span>`;
+          fBtn.addEventListener('click', () => {
+            closeGlassDropdown();
+            config.footerAction.onClick();
+          });
+          els.dropdownFooter.appendChild(fBtn);
+        } else {
+          els.dropdownFooter.style.display = 'none';
+        }
+
+        const rect = triggerEl.getBoundingClientRect();
+        const portalW = Math.max(rect.width, 190);
+        const left = Math.min(window.innerWidth - portalW - 12, Math.max(12, rect.left));
+        els.dropdownPortal.style.width = `${portalW}px`;
+        els.dropdownPortal.style.left = `${left}px`;
+
+        const spaceBelow = window.innerHeight - rect.bottom - 14;
+        const estHeight = Math.min(320, config.options.length * 40 + (config.footerAction ? 48 : 16));
+        if (spaceBelow < estHeight && rect.top > estHeight) {
+          els.dropdownPortal.classList.add('flip-up');
+          els.dropdownPortal.style.top = 'auto';
+          els.dropdownPortal.style.bottom = `${window.innerHeight - rect.top + 6}px`;
+        } else {
+          els.dropdownPortal.classList.remove('flip-up');
+          els.dropdownPortal.style.bottom = 'auto';
+          els.dropdownPortal.style.top = `${rect.bottom + 6}px`;
+        }
+
+        els.dropdownPortal.setAttribute('aria-hidden', 'false');
+        requestAnimationFrame(() => els.dropdownPortal.classList.add('open'));
+      }
+
+      /* ============================================================
+         5. UTILITIES
+      ============================================================ */
+      function showToast(msg, type = 'info') {
+        const item = document.createElement('div');
+        item.className = 'toast-item sq-pill' + (type === 'error' ? ' error' : '');
+        item.textContent = msg;
+        els.toastStack.appendChild(item);
+        setTimeout(() => {
+          item.style.opacity = '0';
+          item.style.transition = 'opacity 0.22s ease';
+          setTimeout(() => item.remove(), 230);
+        }, 3000);
+      }
+
+      async function copyText(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (e) { /* fallback below */ }
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          ta.remove();
+          return ok;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      let confirmResolve = null;
+      function askConfirm(title, message, okLabel = '确认删除') {
+        els.confirmTitle.textContent = title;
+        els.confirmMessage.textContent = message;
+        els.confirmOkBtn.textContent = okLabel;
+        els.confirmModal.classList.add('open');
+        requestAnimationFrame(refreshAllSquircles);
+        return new Promise((resolve) => { confirmResolve = resolve; });
+      }
+      function closeConfirm(val) {
+        els.confirmModal.classList.remove('open');
+        if (confirmResolve) {
+          const fn = confirmResolve;
+          confirmResolve = null;
+          fn(val);
+        }
+      }
+
+      function getActiveProfile() {
+        return profiles.find(p => p.id === activeProfileId) || profiles[0];
+      }
+
+      function normalizeBaseUrl(raw) {
+        let u = (raw || '').trim();
+        if (!u) u = 'https://api.openai.com/v1';
+        u = u.replace(/\/+$/, '');
+        if (/\/images\/(generations|edits)$/.test(u)) {
+          u = u.replace(/\/images\/(generations|edits)$/, '');
+        }
+        if (!/\/v\d+$/.test(u) && !u.includes('/v1/')) {
+          try {
+            const parsed = new URL(u);
+            if (parsed.pathname === '' || parsed.pathname === '/') u = u + '/v1';
+          } catch (e) { /* leave as-is */ }
+        }
+        return u;
+      }
+
+      function getEndpointUrl(mode = state.mode, baseUrlOverride) {
+        const base = normalizeBaseUrl(baseUrlOverride !== undefined ? baseUrlOverride : getActiveProfile().baseUrl);
+        return mode === 'edit' ? `${base}/images/edits` : `${base}/images/generations`;
+      }
+
+      function getEffectiveSize() {
+        return state.sizeMode === 'custom' ? `${state.customW}x${state.customH}` : state.sizeMode;
+      }
+
+      function validateCustomSize(w, h) {
+        if (!Number.isFinite(w) || !Number.isFinite(h) || w < 256 || h < 256) return { ok: false, msg: '宽高需 ≥ 256' };
+        if (w > 3840 || h > 2160) return { ok: false, msg: '超出最大限制 3840×2160' };
+        if (w % 16 !== 0 || h % 16 !== 0) return { ok: false, msg: '宽高必须为 16 的倍数' };
+        const ratio = w / h;
+        if (ratio < 1 / 3 || ratio > 3) return { ok: false, msg: '宽高比需介于 1:3 至 3:1 之间' };
+        return { ok: true, msg: `比例 ${(w / h).toFixed(2)}:1 · 符合 16 倍数规范` };
+      }
+
+      function mimeFromFormat(fmt) {
+        const map = { png: 'image/png', webp: 'image/webp', jpeg: 'image/jpeg', jpg: 'image/jpeg', gif: 'image/gif', svg: 'image/svg+xml' };
+        return map[(fmt || 'png').toLowerCase()] || 'image/png';
+      }
+
+      function extFromFormat(fmt) {
+        const f = (fmt || 'png').toLowerCase();
+        return f === 'jpg' ? 'jpeg' : f;
+      }
+
+      function b64ToDataUrl(b64, fmt) {
+        if (!b64) return '';
+        if (b64.startsWith('data:')) return b64;
+        return `data:${mimeFromFormat(fmt)};base64,${b64}`;
+      }
+
+      function formatTime(ts) {
+        const d = new Date(ts);
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function downloadDataUrl(src, filename) {
+        const a = document.createElement('a');
+        a.href = src;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      async function dataUrlToFile(dataUrl, filename) {
+        const res = await fetch(dataUrl);
+        const blob = await res.blob();
+        return new File([blob], filename, { type: blob.type || 'image/png' });
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+      }
+
+      /* ============================================================
+         6. MODEL MANAGER MODAL LOGIC
+      ============================================================ */
+      function ensureValidSelectedModel() {
+        const enabled = getEnabledModels();
+        if (enabled.length === 0) return;
+        if (!enabled.some(m => m.id === state.model)) {
+          state.model = enabled[0].id;
+        }
+      }
+
+      function renderModelManagerList() {
+        const enabledCount = getEnabledModels().length;
+        els.modelMgrCountLabel.textContent = `${enabledCount} / ${modelRegistry.length} 显示`;
+        els.modelMgrList.innerHTML = '';
+
+        modelRegistry.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'model-row sq-inner' + (item.enabled ? '' : ' hidden-model');
+
+          const info = document.createElement('div');
+          info.className = 'model-row-info';
+          info.innerHTML = `
+            <div class="model-row-id">
+              <span>${escapeHtml(item.id)}</span>
+              <span class="model-tag sq-pill">${item.custom ? '自定义' : escapeHtml(item.group || '预设')}</span>
+            </div>
+            ${item.note ? `<div class="model-row-note">${escapeHtml(item.note)}</div>` : ''}
+          `;
+
+          const actions = document.createElement('div');
+          actions.className = 'model-row-actions';
+
+          const sw = document.createElement('button');
+          sw.type = 'button';
+          sw.className = 'ios-switch' + (item.enabled ? ' on' : '');
+          sw.setAttribute('role', 'switch');
+          sw.setAttribute('aria-checked', String(item.enabled));
+          sw.title = item.enabled ? '在下拉菜单中显示' : '已隐藏';
+          sw.addEventListener('click', () => {
+            item.enabled = !item.enabled;
+            saveModels();
+            ensureValidSelectedModel();
+            renderModelManagerList();
+            syncAllControls(false);
+          });
+
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'icon-btn sq-pill';
+          del.style.width = '30px';
+          del.style.height = '30px';
+          del.title = '删除此模型';
+          del.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
+          del.addEventListener('click', () => {
+            if (modelRegistry.length <= 1) {
+              showToast('至少需要保留一个模型', 'error');
+              return;
+            }
+            modelRegistry = modelRegistry.filter(m => m.id !== item.id);
+            saveModels();
+            ensureValidSelectedModel();
+            renderModelManagerList();
+            syncAllControls(false);
+            showToast(`已移除模型 ${item.id}`);
+          });
+
+          actions.appendChild(sw);
+          actions.appendChild(del);
+          row.appendChild(info);
+          row.appendChild(actions);
+          els.modelMgrList.appendChild(row);
+        });
+      }
+
+      function openModelManagerModal() {
+        renderModelManagerList();
+        els.modelMgrModal.classList.add('open');
+        requestAnimationFrame(refreshAllSquircles);
+      }
+
+      function closeModelManagerModal() {
+        els.modelMgrModal.classList.remove('open');
+      }
+
+      function addCustomModel() {
+        const id = els.newModelIdInput.value.trim();
+        const note = els.newModelNoteInput.value.trim();
+        if (!id) {
+          showToast('请输入模型 ID', 'error');
+          els.newModelIdInput.focus();
+          return;
+        }
+        const existing = modelRegistry.find(m => m.id === id);
+        if (existing) {
+          existing.enabled = true;
+          if (note) existing.note = note;
+          state.model = existing.id;
+          showToast(`模型 ${id} 已存在，已为你启用并选中`);
+        } else {
+          modelRegistry.unshift({
+            id,
+            note: note || '用户自定义模型',
+            group: '自定义模型',
+            enabled: true,
+            custom: true
+          });
+          state.model = id;
+          showToast(`已添加并选中模型 ${id}`);
+        }
+        els.newModelIdInput.value = '';
+        els.newModelNoteInput.value = '';
+        saveModels();
+        renderModelManagerList();
+        syncAllControls(false);
+      }
+
+      async function fetchRemoteImageModels() {
+        const p = getActiveProfile();
+        if (!p.apiKey || !p.apiKey.trim()) {
+          showToast('请先在 API 设置中填写 API Key', 'error');
+          return;
+        }
+        const baseUrl = normalizeBaseUrl(p.baseUrl);
+        els.fetchModelsBtn.disabled = true;
+        els.fetchModelsBtn.textContent = '拉取中…';
+        try {
+          const res = await fetch(`${baseUrl}/models`, {
+            headers: { 'Authorization': `Bearer ${p.apiKey.trim()}` }
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const list = Array.isArray(data.data) ? data.data.map(m => m.id).filter(Boolean) : [];
+          const imgModels = list.filter(id => /image|dall-e|flux|midjourney|ideogram|sd|recraft/i.test(id));
+          if (!imgModels.length) {
+            showToast(`接口返回 ${list.length} 个模型，未检测到常见图像模型关键词`);
+            return;
+          }
+          let added = 0;
+          imgModels.forEach(id => {
+            if (!modelRegistry.some(m => m.id === id)) {
+              modelRegistry.unshift({ id, note: '从接口拉取', group: '自定义模型', enabled: true, custom: true });
+              added++;
+            }
+          });
+          saveModels();
+          renderModelManagerList();
+          syncAllControls(false);
+          showToast(added > 0 ? `已从接口导入 ${added} 个新图像模型` : `检测到 ${imgModels.length} 个图像模型（均已在列表中）`);
+        } catch (err) {
+          showToast(`拉取失败：${err.message || '请检查接口地址与跨域策略'}`, 'error');
+        } finally {
+          els.fetchModelsBtn.disabled = false;
+          els.fetchModelsBtn.textContent = '从当前接口拉取';
+        }
+      }
+
+      /* ============================================================
+         7. PAYLOAD BUILDER (ALL OPENAI IMAGES API PARAMETERS)
+      ============================================================ */
+      function buildRequestPayload() {
+        const prompt = els.promptInput.value.trim();
+        const model = state.model.trim() || 'gpt-image-2.6-sunburst';
+        const fmt = state.outputFormat;
+        const size = getEffectiveSize();
+        const isSvg = fmt === 'svg';
+        const isGif = fmt === 'gif';
+
+        const body = { model, prompt, n: isSvg ? 1 : state.n, size };
+
+        const effQuality = state.legacyQuality || state.quality;
+        if (effQuality) body.quality = effQuality;
+
+        const isLegacyDalle = /^dall-e-[23]$/i.test(model);
+        if (!isLegacyDalle) {
+          body.output_format = fmt;
+          if (state.background && state.background !== 'auto') body.background = state.background;
+          if (state.moderation && state.moderation !== 'auto') body.moderation = state.moderation;
+          if (state.complexity) body.complexity = state.complexity;
+          if ((fmt === 'webp' || fmt === 'jpeg') && state.outputCompression !== 100) {
+            body.output_compression = state.outputCompression;
+          }
+          if (isGif) {
+            body.frame_count = state.frameCount;
+            body.frame_duration_ms = state.frameDurationMs;
+          }
+          if (isSvg) {
+            const svgObj = {};
+            if (state.svgModel.trim()) svgObj.model = state.svgModel.trim();
+            if (state.svgEffort) svgObj.reasoning = { effort: state.svgEffort };
+            if (Object.keys(svgObj).length > 0) body.svg = svgObj;
+          }
+          if (state.stream && !isGif && !isSvg) {
+            body.stream = true;
+            body.partial_images = state.partialImages;
+          }
+          if (state.mode === 'edit' && state.inputFidelity) {
+            body.input_fidelity = state.inputFidelity;
+          }
+        }
+
+        if (state.safetyIdentifier.trim()) body.safety_identifier = state.safetyIdentifier.trim();
+        else if (state.userParam.trim()) body.user = state.userParam.trim();
+
+        if (state.legacyStyle) body.style = state.legacyStyle;
+        if (state.legacyRespFormat) body.response_format = state.legacyRespFormat;
+
+        return body;
+      }
+
+      /* ============================================================
+         8. UI SYNC & VISUAL UPDATES
+      ============================================================ */
+      const LABEL_MAPS = {
+        svgEffort: { '': '默认（不传）', none: 'none', minimal: 'minimal', low: 'low', medium: 'medium', high: 'high', xhigh: 'xhigh', max: 'max' },
+        legacyStyle: { '': '不发送（GPT Image 推荐）', vivid: 'vivid', natural: 'natural' },
+        legacyRespFormat: { '': '不发送（GPT Image 默认 b64_json）', b64_json: 'b64_json', url: 'url' },
+        legacyQuality: { '': '不覆盖（使用上方 quality）', standard: 'standard', hd: 'hd' },
+        galleryFormat: { all: '全部格式', png: 'PNG', webp: 'WebP', jpeg: 'JPEG', gif: 'GIF', svg: 'SVG' },
+        gallerySort: { newest: '最新优先', oldest: '最早优先' }
+      };
+
+      function updateApiStatusUI() {
+        const p = getActiveProfile();
+        const hasKey = Boolean(p.apiKey && p.apiKey.trim());
+        const hasUrl = Boolean(p.baseUrl && p.baseUrl.trim());
+        els.apiStatusDot.className = 'status-dot ' + (hasKey && hasUrl ? 'ready' : 'missing');
+        if (hasKey && hasUrl) {
+          let host = p.baseUrl;
+          try { host = new URL(normalizeBaseUrl(p.baseUrl)).host; } catch (e) { /* keep raw */ }
+          els.apiStatusLabel.textContent = `${p.name} · ${host}`;
+        } else {
+          els.apiStatusLabel.textContent = '配置 API / 中转站';
+        }
+      }
+
+      function updateStageRatioBox() {
+        const sz = getEffectiveSize();
+        let w = 1, h = 1, label = 'auto';
+        if (sz !== 'auto') {
+          const parts = sz.split('x').map(Number);
+          if (parts.length === 2 && parts[0] > 0 && parts[1] > 0) {
+            w = parts[0]; h = parts[1];
+            const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+            const g = gcd(w, h);
+            label = (w / g <= 21 && h / g <= 21) ? `${w / g}:${h / g}` : sz;
+          }
+        }
+        const maxSide = 104;
+        const scale = maxSide / Math.max(w, h);
+        els.stageRatioBox.style.width = `${Math.max(44, Math.round(w * scale))}px`;
+        els.stageRatioBox.style.height = `${Math.max(44, Math.round(h * scale))}px`;
+        els.stageRatioBox.textContent = label;
+      }
+
+      function updatePayloadPreview() {
+        const url = getEndpointUrl();
+        const payload = buildRequestPayload();
+        els.payloadEndpointLabel.textContent = `POST ${url}` + (state.mode === 'edit' ? ' (multipart/form-data)' : ' (application/json)');
+        const previewObj = state.mode === 'edit'
+          ? {
+              ...payload,
+              image: state.refImages.map(r => `[File: ${r.name}]`),
+              ...(state.maskFile ? { mask: `[File: ${state.maskFile.name}]` } : {})
+            }
+          : payload;
+        els.payloadPre.textContent = JSON.stringify(previewObj, null, 2);
+      }
+
+      function syncAllControls(animateGlide = true) {
+        els.modeGenBtn.classList.toggle('active', state.mode === 'generate');
+        els.modeEditBtn.classList.toggle('active', state.mode === 'edit');
+        els.editZone.classList.toggle('visible', state.mode === 'edit');
+        els.fidelityGroupCard.style.display = state.mode === 'edit' ? 'flex' : 'none';
+
+        const svgBtn = els.formatGroup.querySelector('[data-val="svg"]');
+        if (svgBtn) {
+          svgBtn.disabled = state.mode === 'edit';
+          if (state.mode === 'edit' && state.outputFormat === 'svg') state.outputFormat = 'png';
+        }
+
+        // Unified model dropdown label
+        const modelEntry = modelRegistry.find(m => m.id === state.model);
+        els.modelDropdownLabel.textContent = modelEntry && modelEntry.note
+          ? `${modelEntry.id} · ${modelEntry.note}`
+          : state.model;
+
+        els.sizeGrid.querySelectorAll('.size-option').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.size === state.sizeMode);
+        });
+        els.customSizeBox.classList.toggle('visible', state.sizeMode === 'custom');
+        els.sizeReadout.textContent = getEffectiveSize();
+        if (state.sizeMode === 'custom') {
+          const check = validateCustomSize(state.customW, state.customH);
+          els.customSizeHint.querySelector('span').textContent = check.msg;
+          els.customSizeHint.classList.toggle('warn', !check.ok);
+        }
+
+        els.qualityGroup.querySelectorAll('.seg-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.val === state.quality);
+        });
+        els.qualityReadout.textContent = state.legacyQuality ? `${state.legacyQuality} (覆盖)` : state.quality;
+
+        els.formatGroup.querySelectorAll('.seg-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.val === state.outputFormat);
+        });
+        els.formatReadout.textContent = state.outputFormat;
+
+        els.compressionBlock.classList.toggle('visible', state.outputFormat === 'webp' || state.outputFormat === 'jpeg');
+        els.compressionVal.textContent = `${state.outputCompression}%`;
+
+        els.gifBlock.classList.toggle('visible', state.outputFormat === 'gif');
+        els.gifFrameCountVal.textContent = `${state.frameCount} 帧`;
+        els.gifFrameDurationVal.textContent = `${state.frameDurationMs} ms`;
+
+        els.svgBlock.classList.toggle('visible', state.outputFormat === 'svg');
+        els.svgEffortLabel.textContent = LABEL_MAPS.svgEffort[state.svgEffort] || '默认（不传）';
+
+        els.bgGroup.querySelectorAll('.seg-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.val === state.background);
+        });
+        els.bgReadout.textContent = state.background;
+        els.bgFormatWarn.style.display = (state.background === 'transparent' && state.outputFormat === 'jpeg') ? 'block' : 'none';
+
+        els.complexityGroup.querySelectorAll('.seg-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.val === state.complexity);
+        });
+        els.complexityReadout.textContent = state.complexity || '默认';
+
+        els.fidelityGroup.querySelectorAll('.seg-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.val === state.inputFidelity);
+        });
+        els.fidelityReadout.textContent = state.inputFidelity || '默认';
+
+        if (state.outputFormat === 'svg') {
+          state.n = 1;
+          els.countRange.value = 1;
+          els.countRange.disabled = true;
+          els.countVal.textContent = '1 张（SVG 固定）';
+        } else {
+          els.countRange.disabled = false;
+          els.countRange.value = state.n;
+          els.countVal.textContent = `${state.n} 张`;
+        }
+
+        els.moderationGroup.querySelectorAll('.seg-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.val === state.moderation);
+        });
+        els.moderationReadout.textContent = state.moderation;
+
+        const streamDisabled = state.outputFormat === 'gif' || state.outputFormat === 'svg';
+        if (streamDisabled) state.stream = false;
+        els.streamSwitch.disabled = streamDisabled;
+        els.streamSwitch.classList.toggle('on', state.stream);
+        els.streamSwitch.setAttribute('aria-checked', String(state.stream));
+        els.partialBlock.classList.toggle('visible', state.stream && !streamDisabled);
+        els.partialGroup.querySelectorAll('.seg-btn').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.val) === state.partialImages);
+        });
+        els.partialReadout.textContent = String(state.partialImages);
+
+        els.legacyStyleLabel.textContent = LABEL_MAPS.legacyStyle[state.legacyStyle] || '不发送（GPT Image 推荐）';
+        els.legacyRespFormatLabel.textContent = LABEL_MAPS.legacyRespFormat[state.legacyRespFormat] || '不发送（GPT Image 默认 b64_json）';
+        els.legacyQualityLabel.textContent = LABEL_MAPS.legacyQuality[state.legacyQuality] || '不覆盖（使用上方 quality）';
+
+        els.stageSummaryPill.textContent = `${state.model} · ${getEffectiveSize()} · ${state.outputFormat.toUpperCase()}`;
+        updateStageRatioBox();
+        updatePayloadPreview();
+        syncAllGlides(animateGlide);
+      }
+
+      /* ============================================================
+         9. REFERENCE IMAGES (EDIT MODE)
+      ============================================================ */
+      function renderRefThumbs() {
+        const addLabel = els.refThumbsContainer.querySelector('.ref-add-btn');
+        const fileInput = els.refFileInput;
+        els.refThumbsContainer.innerHTML = '';
+        state.refImages.forEach(item => {
+          const wrap = document.createElement('div');
+          wrap.className = 'ref-thumb sq-inner';
+          const img = document.createElement('img');
+          img.src = item.dataUrl;
+          img.alt = item.name;
+          const btn = document.createElement('button');
+          btn.className = 'ref-remove';
+          btn.type = 'button';
+          btn.title = '移除参考图';
+          btn.textContent = '×';
+          btn.addEventListener('click', () => {
+            state.refImages = state.refImages.filter(r => r.id !== item.id);
+            renderRefThumbs();
+            updatePayloadPreview();
+          });
+          wrap.appendChild(img);
+          wrap.appendChild(btn);
+          els.refThumbsContainer.appendChild(wrap);
+        });
+        if (state.refImages.length < 10) els.refThumbsContainer.appendChild(addLabel);
+        els.refThumbsContainer.appendChild(fileInput);
+        els.refCountHint.textContent = `已添加 ${state.refImages.length} / 10 张`;
+      }
+
+      function addRefFiles(fileList) {
+        const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+        if (!files.length) return;
+        const remaining = 10 - state.refImages.length;
+        if (remaining <= 0) {
+          showToast('最多支持添加 10 张参考图片', 'error');
+          return;
+        }
+        files.slice(0, remaining).forEach(file => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            state.refImages.push({
+              id: 'ref_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+              name: file.name,
+              file,
+              dataUrl: ev.target.result
+            });
+            renderRefThumbs();
+            updatePayloadPreview();
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      /* ============================================================
+         10. GENERATION & SSE STREAMING ENGINE
+      ============================================================ */
+      function renderStageResults(partialSrc = null) {
+        if (partialSrc) {
+          els.stageEmpty.style.display = 'none';
+          els.outputGrid.style.display = 'grid';
+          els.stageClearBtn.style.display = 'inline-flex';
+          let partialCard = els.outputGrid.querySelector('[data-partial="true"]');
+          if (!partialCard) {
+            partialCard = document.createElement('div');
+            partialCard.className = 'output-card sq-card';
+            partialCard.dataset.partial = 'true';
+            partialCard.innerHTML = `
+              <div class="output-media ${state.stageChecker ? 'checker' : ''}">
+                <img alt="流式生成预览中" />
+              </div>
+              <div class="output-actions">
+                <span class="output-meta-tag">流式渲染预览中…</span>
+              </div>
+            `;
+            els.outputGrid.prepend(partialCard);
+          }
+          partialCard.querySelector('img').src = partialSrc;
+          return;
+        }
+
+        if (state.stageResults.length === 0) {
+          els.stageEmpty.style.display = 'flex';
+          els.outputGrid.style.display = 'none';
+          els.stageClearBtn.style.display = 'none';
+          els.outputGrid.innerHTML = '';
+          return;
+        }
+
+        els.stageEmpty.style.display = 'none';
+        els.outputGrid.style.display = 'grid';
+        els.stageClearBtn.style.display = 'inline-flex';
+        els.outputGrid.innerHTML = '';
+
+        state.stageResults.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'output-card sq-card';
+
+          const media = document.createElement('div');
+          media.className = 'output-media' + (state.stageChecker ? ' checker' : '');
+          const img = document.createElement('img');
+          img.src = item.src;
+          img.alt = item.prompt;
+          media.appendChild(img);
+          media.addEventListener('click', () => openLightbox(item.id));
+
+          const actions = document.createElement('div');
+          actions.className = 'output-actions';
+          const tag = document.createElement('span');
+          tag.className = 'output-meta-tag';
+          tag.textContent = `${item.size || state.sizeMode} · ${(item.format || 'png').toUpperCase()}`;
+
+          const btnRow = document.createElement('div');
+          btnRow.className = 'output-btn-row';
+
+          const dlBtn = document.createElement('button');
+          dlBtn.className = 'btn btn-sm sq-pill';
+          dlBtn.textContent = '下载';
+          dlBtn.addEventListener('click', () => {
+            downloadDataUrl(item.src, `prism_${item.model}_${item.createdAt}.${extFromFormat(item.format)}`);
+          });
+
+          const editBtn = document.createElement('button');
+          editBtn.className = 'btn btn-sm sq-pill';
+          editBtn.textContent = '编辑';
+          editBtn.addEventListener('click', () => sendItemToEdit(item));
+
+          btnRow.appendChild(editBtn);
+          btnRow.appendChild(dlBtn);
+          actions.appendChild(tag);
+          actions.appendChild(btnRow);
+
+          card.appendChild(media);
+          card.appendChild(actions);
+          els.outputGrid.appendChild(card);
+        });
+      }
+
+      async function saveGeneratedItems(rawItems, responseMeta, requestSnapshot) {
+        const saved = [];
+        for (let i = 0; i < rawItems.length; i++) {
+          const entry = rawItems[i];
+          const fmt = responseMeta.output_format || requestSnapshot.outputFormat || 'png';
+          const src = entry.b64_json ? b64ToDataUrl(entry.b64_json, fmt) : (entry.url || '');
+          if (!src) continue;
+          const record = {
+            id: 'img_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 6),
+            createdAt: Date.now() + i,
+            src,
+            prompt: requestSnapshot.prompt,
+            revisedPrompt: entry.revised_prompt || '',
+            model: requestSnapshot.model,
+            mode: requestSnapshot.mode,
+            size: responseMeta.size || requestSnapshot.size,
+            quality: responseMeta.quality || requestSnapshot.quality,
+            format: fmt,
+            background: responseMeta.background || requestSnapshot.background,
+            usage: responseMeta.usage || null,
+            svgUsage: responseMeta.svg_usage || null,
+            params: requestSnapshot
+          };
+          await dbPut(record);
+          saved.push(record);
+        }
+        if (saved.length > 0) {
+          state.gallery = [...saved, ...state.gallery];
+          state.stageResults = [...saved, ...state.stageResults];
+          renderStageResults();
+          renderGallery();
+        }
+        return saved.length;
+      }
+
+      async function handleGenerate() {
+        if (state.isGenerating) return;
+        const prompt = els.promptInput.value.trim();
+        if (!prompt) {
+          showToast('请先输入图像描述提示词', 'error');
+          els.promptInput.focus();
+          return;
+        }
+        const profile = getActiveProfile();
+        if (!profile.apiKey || !profile.apiKey.trim()) {
+          showToast('请先配置 API Key 与接口地址', 'error');
+          openSettingsModal();
+          return;
+        }
+        if (state.sizeMode === 'custom') {
+          const check = validateCustomSize(state.customW, state.customH);
+          if (!check.ok) {
+            showToast(`自定义尺寸无效：${check.msg}`, 'error');
+            return;
+          }
+        }
+        if (state.mode === 'edit' && state.refImages.length === 0) {
+          showToast('图生图 / 编辑模式请至少上传一张参考图片', 'error');
+          return;
+        }
+
+        const url = getEndpointUrl();
+        const payload = buildRequestPayload();
+        const requestSnapshot = {
+          prompt,
+          mode: state.mode,
+          model: state.model,
+          sizeMode: state.sizeMode,
+          customW: state.customW,
+          customH: state.customH,
+          size: getEffectiveSize(),
+          quality: state.quality,
+          outputFormat: state.outputFormat,
+          outputCompression: state.outputCompression,
+          frameCount: state.frameCount,
+          frameDurationMs: state.frameDurationMs,
+          svgModel: state.svgModel,
+          svgEffort: state.svgEffort,
+          background: state.background,
+          complexity: state.complexity,
+          inputFidelity: state.inputFidelity,
+          n: state.n,
+          moderation: state.moderation,
+          stream: state.stream,
+          partialImages: state.partialImages
+        };
+
+        state.isGenerating = true;
+        state.abortController = new AbortController();
+        els.generateBtn.disabled = true;
+        els.generateBtnText.textContent = '生成中…';
+        els.cancelGenBtn.style.display = 'inline-flex';
+        els.stageLoading.classList.add('visible');
+        els.loadingStatusText.textContent = state.stream ? '已建立流式连接，等待首帧渲染……' : '正在调用接口生成图像，请稍候……';
+
+        const startMs = Date.now();
+        els.loadingTimer.textContent = '0.0s';
+        clearInterval(state.timerInterval);
+        state.timerInterval = setInterval(() => {
+          els.loadingTimer.textContent = `${((Date.now() - startMs) / 1000).toFixed(1)}s`;
+        }, 100);
+
+        try {
+          const headers = { 'Authorization': `Bearer ${profile.apiKey.trim()}` };
+          let fetchBody;
+          if (state.mode === 'edit') {
+            const fd = new FormData();
+            Object.entries(payload).forEach(([k, v]) => {
+              if (v === undefined || v === null || v === '') return;
+              fd.append(k, typeof v === 'object' ? JSON.stringify(v) : String(v));
+            });
+            state.refImages.forEach(r => {
+              fd.append(state.refImages.length > 1 ? 'image[]' : 'image', r.file, r.name);
+            });
+            if (state.maskFile) fd.append('mask', state.maskFile, state.maskFile.name);
+            fetchBody = fd;
+          } else {
+            headers['Content-Type'] = 'application/json';
+            fetchBody = JSON.stringify(payload);
+          }
+
+          const res = await fetch(url, {
+            method: 'POST',
+            headers,
+            body: fetchBody,
+            signal: state.abortController.signal
+          });
+
+          if (!res.ok) {
+            let errText = `HTTP ${res.status}`;
+            try {
+              const errJson = await res.json();
+              errText = errJson.error?.message || errJson.message || errText;
+            } catch (e) {
+              const txt = await res.text().catch(() => '');
+              if (txt) errText += `: ${txt.slice(0, 160)}`;
+            }
+            throw new Error(errText);
+          }
+
+          const contentType = res.headers.get('content-type') || '';
+          if (payload.stream && contentType.includes('text/event-stream') && res.body) {
+            const reader = res.body.getReader();
+            const decoder = new TextDecoder('utf-8');
+            let buffer = '';
+            let completedItems = [];
+            let finalMeta = {};
+
+            while (true) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              buffer += decoder.decode(value, { stream: true });
+              const lines = buffer.split(/\r?\n/);
+              buffer = lines.pop() || '';
+              for (const line of lines) {
+                if (!line.startsWith('data:')) continue;
+                const dataStr = line.slice(5).trim();
+                if (!dataStr || dataStr === '[DONE]') continue;
+                try {
+                  const evt = JSON.parse(dataStr);
+                  const fmt = evt.output_format || state.outputFormat;
+                  if (evt.type && evt.type.includes('partial_image') && evt.b64_json) {
+                    els.loadingStatusText.textContent = `流式预览帧 #${(evt.partial_image_index ?? 0) + 1} 已到达…`;
+                    renderStageResults(b64ToDataUrl(evt.b64_json, fmt));
+                  } else if (evt.type && evt.type.includes('completed')) {
+                    finalMeta = evt;
+                    if (evt.b64_json) completedItems.push({ b64_json: evt.b64_json });
+                    else if (Array.isArray(evt.data)) completedItems.push(...evt.data);
+                  }
+                } catch (e) { /* skip non-JSON SSE chunks */ }
+              }
+            }
+            const count = await saveGeneratedItems(completedItems, finalMeta, requestSnapshot);
+            showToast(`流式生成完成，已保存 ${count} 张图像`);
+          } else {
+            const json = await res.json();
+            const items = Array.isArray(json.data) ? json.data : [];
+            if (!items.length) throw new Error('接口返回成功但未包含图像数据');
+            const count = await saveGeneratedItems(items, json, requestSnapshot);
+            showToast(`生成完成，已保存 ${count} 张图像至图库`);
+          }
+        } catch (err) {
+          if (err.name === 'AbortError') showToast('已中止本次生成请求');
+          else showToast(`请求失败：${err.message || '网络或跨域错误'}`, 'error');
+          renderStageResults();
+        } finally {
+          clearInterval(state.timerInterval);
+          state.isGenerating = false;
+          state.abortController = null;
+          els.generateBtn.disabled = false;
+          els.generateBtnText.textContent = '开始生成';
+          els.cancelGenBtn.style.display = 'none';
+          els.stageLoading.classList.remove('visible');
+        }
+      }
+
+      /* ============================================================
+         11. GALLERY MANAGEMENT & REUSE WORKFLOWS
+      ============================================================ */
+      function getFilteredGallery() {
+        const q = els.gallerySearchInput.value.trim().toLowerCase();
+        const mFilter = state.galleryModelFilter;
+        const fFilter = state.galleryFormatFilter;
+        const sort = state.gallerySort;
+
+        return state.gallery
+          .filter(item => {
+            if (mFilter !== 'all' && item.model !== mFilter) return false;
+            if (fFilter !== 'all' && (item.format || 'png').toLowerCase() !== fFilter) return false;
+            if (q) {
+              const hay = `${item.prompt || ''} ${item.model || ''} ${item.revisedPrompt || ''}`.toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          })
+          .sort((a, b) => sort === 'oldest' ? a.createdAt - b.createdAt : b.createdAt - a.createdAt);
+      }
+
+      function updateBatchUI() {
+        els.galleryGrid.classList.toggle('batch-mode', state.batchMode);
+        els.toggleBatchBtn.textContent = state.batchMode ? '退出批量' : '批量管理';
+        els.selectAllBtn.style.display = state.batchMode ? 'inline-flex' : 'none';
+        els.batchDeleteBtn.style.display = state.batchMode ? 'inline-flex' : 'none';
+        els.batchDeleteBtn.textContent = `删除所选 (${state.selectedIds.size})`;
+        els.batchDeleteBtn.disabled = state.selectedIds.size === 0;
+      }
+
+      function renderGallery() {
+        els.galleryCountBadge.textContent = String(state.gallery.length);
+        els.storageStatLabel.textContent = `共 ${state.gallery.length} 张`;
+        els.galleryModelFilterLabel.textContent = state.galleryModelFilter === 'all' ? '全部模型' : state.galleryModelFilter;
+        els.galleryFormatFilterLabel.textContent = LABEL_MAPS.galleryFormat[state.galleryFormatFilter] || '全部格式';
+        els.gallerySortLabel.textContent = LABEL_MAPS.gallerySort[state.gallerySort] || '最新优先';
+        updateBatchUI();
+
+        const list = getFilteredGallery();
+        if (state.gallery.length === 0) {
+          els.galleryEmpty.style.display = 'flex';
+          els.galleryGrid.innerHTML = '';
+          requestAnimationFrame(refreshAllSquircles);
+          return;
+        }
+        els.galleryEmpty.style.display = 'none';
+        els.galleryGrid.innerHTML = '';
+
+        if (list.length === 0) {
+          const noMatch = document.createElement('div');
+          noMatch.className = 'sq-panel gallery-empty';
+          noMatch.dataset.sqR = '36';
+          noMatch.style.gridColumn = '1 / -1';
+          noMatch.innerHTML = '<h3>没有匹配的图像</h3><p>试试更换搜索关键词或筛选条件。</p>';
+          els.galleryGrid.appendChild(noMatch);
+          observeSquircle(noMatch);
+          return;
+        }
+
+        list.forEach(item => {
+          const card = document.createElement('article');
+          card.className = 'sq-panel gallery-card' + (state.selectedIds.has(item.id) ? ' selected' : '');
+          card.dataset.sqR = '30';
+
+          const thumbWrap = document.createElement('div');
+          thumbWrap.className = 'gallery-thumb-wrap sq-card';
+          thumbWrap.dataset.sqClip = '18';
+
+          const check = document.createElement('button');
+          check.className = 'select-check';
+          check.type = 'button';
+          check.setAttribute('aria-label', '选择此图片');
+          check.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>';
+          check.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleSelectItem(item.id);
+          });
+
+          const img = document.createElement('img');
+          img.src = item.src;
+          img.alt = item.prompt;
+          img.loading = 'lazy';
+
+          const badges = document.createElement('div');
+          badges.className = 'thumb-badges';
+          badges.innerHTML = `<span class="thumb-pill sq-pill">${escapeHtml(item.model)}</span><span class="thumb-pill sq-pill">${escapeHtml((item.format || 'png').toUpperCase())}</span>`;
+
+          thumbWrap.appendChild(check);
+          thumbWrap.appendChild(img);
+          thumbWrap.appendChild(badges);
+          thumbWrap.addEventListener('click', () => {
+            if (state.batchMode) toggleSelectItem(item.id);
+            else openLightbox(item.id);
+          });
+
+          const promptEl = document.createElement('div');
+          promptEl.className = 'gallery-prompt';
+          promptEl.textContent = item.prompt;
+          promptEl.title = item.prompt;
+
+          const footer = document.createElement('div');
+          footer.className = 'gallery-card-footer';
+
+          const btns = document.createElement('div');
+          btns.className = 'gallery-card-btns';
+
+          const reuseBtn = document.createElement('button');
+          reuseBtn.className = 'btn btn-sm sq-pill';
+          reuseBtn.textContent = '复用提示词';
+          reuseBtn.addEventListener('click', () => reusePromptOnly(item));
+
+          const reuseAllBtn = document.createElement('button');
+          reuseAllBtn.className = 'btn btn-sm sq-pill';
+          reuseAllBtn.textContent = '复用参数';
+          reuseAllBtn.addEventListener('click', () => reuseAllParams(item));
+
+          const delBtn = document.createElement('button');
+          delBtn.className = 'icon-btn sq-pill';
+          delBtn.style.width = '30px';
+          delBtn.style.height = '30px';
+          delBtn.title = '删除图像';
+          delBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
+          delBtn.addEventListener('click', () => deleteSingleItem(item.id));
+
+          btns.appendChild(reuseBtn);
+          btns.appendChild(reuseAllBtn);
+          footer.appendChild(btns);
+          footer.appendChild(delBtn);
+
+          card.appendChild(thumbWrap);
+          card.appendChild(promptEl);
+          card.appendChild(footer);
+          els.galleryGrid.appendChild(card);
+          observeSquircle(card);
+          observeSquircle(thumbWrap);
+        });
+      }
+
+      function toggleSelectItem(id) {
+        if (state.selectedIds.has(id)) state.selectedIds.delete(id);
+        else state.selectedIds.add(id);
+        renderGallery();
+      }
+
+      function switchView(viewName) {
+        closeGlassDropdown();
+        state.view = viewName;
+        els.tabStudio.classList.toggle('active', viewName === 'studio');
+        els.tabGallery.classList.toggle('active', viewName === 'gallery');
+        els.viewStudio.classList.toggle('active', viewName === 'studio');
+        els.viewGallery.classList.toggle('active', viewName === 'gallery');
+        syncGlidePill(els.navTrack, true);
+        if (viewName === 'gallery') renderGallery();
+        requestAnimationFrame(() => {
+          refreshAllSquircles();
+          syncAllGlides(false);
+        });
+      }
+
+      function reusePromptOnly(item) {
+        els.promptInput.value = item.prompt || '';
+        els.charCount.textContent = `${els.promptInput.value.length.toLocaleString()} / 32,000`;
+        updatePayloadPreview();
+        closeLightbox();
+        switchView('studio');
+        els.promptInput.focus();
+        showToast('已复用提示词至创作台');
+      }
+
+      function reuseAllParams(item) {
+        const p = item.params || {};
+        els.promptInput.value = item.prompt || '';
+        els.charCount.textContent = `${els.promptInput.value.length.toLocaleString()} / 32,000`;
+        if (p.model || item.model) state.model = p.model || item.model;
+        if (p.mode) state.mode = p.mode;
+        if (p.sizeMode) state.sizeMode = p.sizeMode;
+        if (p.customW) { state.customW = p.customW; els.customW.value = p.customW; }
+        if (p.customH) { state.customH = p.customH; els.customH.value = p.customH; }
+        if (p.quality) state.quality = p.quality;
+        if (p.outputFormat) state.outputFormat = p.outputFormat;
+        if (typeof p.outputCompression === 'number') {
+          state.outputCompression = p.outputCompression;
+          els.compressionRange.value = p.outputCompression;
+        }
+        if (p.frameCount) { state.frameCount = p.frameCount; els.gifFrameCount.value = p.frameCount; }
+        if (p.frameDurationMs) { state.frameDurationMs = p.frameDurationMs; els.gifFrameDuration.value = p.frameDurationMs; }
+        if (p.background) state.background = p.background;
+        if (typeof p.complexity === 'string') state.complexity = p.complexity;
+        if (typeof p.inputFidelity === 'string') state.inputFidelity = p.inputFidelity;
+        if (p.n) state.n = p.n;
+        if (p.moderation) state.moderation = p.moderation;
+        closeLightbox();
+        switchView('studio');
+        syncAllControls(true);
+        showToast('已复用提示词与全部生成参数');
+      }
+
+      async function sendItemToEdit(item) {
+        try {
+          const file = await dataUrlToFile(item.src, `ref_${item.id}.${extFromFormat(item.format)}`);
+          state.mode = 'edit';
+          if (state.refImages.length < 10) {
+            state.refImages.push({ id: 'ref_' + Date.now(), name: file.name, file, dataUrl: item.src });
+          }
+          renderRefThumbs();
+          closeLightbox();
+          switchView('studio');
+          syncAllControls(true);
+          showToast('已载入为参考图，可输入编辑指令');
+        } catch (e) {
+          showToast('无法将外部链接图像转为参考图文件', 'error');
+        }
+      }
+
+      async function deleteSingleItem(id) {
+        const ok = await askConfirm('删除图像', '确定要从本地图库永久删除这张图像吗？此操作无法撤销。');
+        if (!ok) return;
+        await dbDeleteMany([id]);
+        state.gallery = state.gallery.filter(i => i.id !== id);
+        state.stageResults = state.stageResults.filter(i => i.id !== id);
+        state.selectedIds.delete(id);
+        if (state.lightboxItemId === id) closeLightbox();
+        renderStageResults();
+        renderGallery();
+        showToast('已删除图像');
+      }
+
+      /* ============================================================
+         12. LIGHTBOX & SETTINGS MODALS
+      ============================================================ */
+      function openLightbox(id) {
+        const item = state.gallery.find(x => x.id === id) || state.stageResults.find(x => x.id === id);
+        if (!item) return;
+        state.lightboxItemId = item.id;
+        els.lightboxImg.src = item.src;
+        els.lightboxMedia.classList.toggle('checker', state.lightboxChecker || item.background === 'transparent');
+        els.lbPromptText.textContent = item.prompt || '';
+
+        if (item.revisedPrompt) {
+          els.lbRevisedWrap.style.display = 'block';
+          els.lbRevisedText.textContent = item.revisedPrompt;
+        } else {
+          els.lbRevisedWrap.style.display = 'none';
+        }
+
+        const kvList = [
+          ['模型', item.model || '-'],
+          ['尺寸', item.size || '-'],
+          ['质量', item.quality || '-'],
+          ['格式', (item.format || 'png').toUpperCase()],
+          ['背景', item.background || 'auto'],
+          ['生成时间', formatTime(item.createdAt)]
+        ];
+        if (item.usage && item.usage.total_tokens) {
+          kvList.push(['输入 Tokens', String(item.usage.input_tokens ?? '-')]);
+          kvList.push(['输出 Tokens', String(item.usage.output_tokens ?? '-')]);
+        }
+        els.lbMetaGrid.innerHTML = kvList.map(([k, v]) => `
+          <div class="meta-kv sq-inner">
+            <div class="meta-k">${escapeHtml(k)}</div>
+            <div class="meta-v">${escapeHtml(v)}</div>
+          </div>
+        `).join('');
+
+        els.lightboxModal.classList.add('open');
+        requestAnimationFrame(refreshAllSquircles);
+      }
+
+      function closeLightbox() {
+        els.lightboxModal.classList.remove('open');
+        state.lightboxItemId = null;
+      }
+
+      function renderProfileBar() {
+        els.profileBar.innerHTML = '';
+        profiles.forEach(p => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'profile-chip sq-pill' + (p.id === state.editingProfileId ? ' active' : '');
+          btn.textContent = p.name || '未命名配置';
+          btn.addEventListener('click', () => {
+            state.editingProfileId = p.id;
+            loadEditingProfileToForm();
+          });
+          els.profileBar.appendChild(btn);
+        });
+      }
+
+      function loadEditingProfileToForm() {
+        const p = profiles.find(x => x.id === state.editingProfileId) || profiles[0];
+        state.editingProfileId = p.id;
+        els.profileNameInput.value = p.name || '';
+        els.baseUrlInput.value = p.baseUrl || '';
+        els.apiKeyInput.value = p.apiKey || '';
+        els.apiKeyInput.type = 'password';
+        els.toggleKeyVisBtn.textContent = '显示';
+        els.testResultBox.style.display = 'none';
+        updateResolvedUrlPreview();
+        renderProfileBar();
+        els.deleteProfileBtn.disabled = profiles.length <= 1;
+      }
+
+      function updateResolvedUrlPreview() {
+        els.resolvedUrlPreview.textContent = `实际请求地址：${getEndpointUrl('generate', els.baseUrlInput.value)}`;
+      }
+
+      function openSettingsModal() {
+        closeGlassDropdown();
+        state.editingProfileId = activeProfileId;
+        loadEditingProfileToForm();
+        els.settingsModal.classList.add('open');
+        requestAnimationFrame(refreshAllSquircles);
+      }
+      function closeSettingsModal() {
+        els.settingsModal.classList.remove('open');
+      }
+
+      async function testConnectionAndFetchModels() {
+        const baseUrl = normalizeBaseUrl(els.baseUrlInput.value);
+        const key = els.apiKeyInput.value.trim();
+        if (!key) {
+          showToast('请先填写 API Key 再测试连接', 'error');
+          return;
+        }
+        els.testConnBtn.disabled = true;
+        els.testConnBtn.textContent = '测试中…';
+        els.testResultBox.style.display = 'block';
+        els.testResultBox.style.background = 'var(--surface-recessed)';
+        els.testResultBox.style.color = 'var(--text-secondary)';
+        els.testResultBox.textContent = `正在请求 ${baseUrl}/models …`;
+
+        try {
+          const res = await fetch(`${baseUrl}/models`, {
+            headers: { 'Authorization': `Bearer ${key}` }
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const list = Array.isArray(data.data) ? data.data.map(m => m.id).filter(Boolean) : [];
+          const imageModels = list.filter(id => /image|dall-e|flux|midjourney|ideogram/i.test(id));
+          els.testResultBox.style.background = 'var(--status-green-bg)';
+          els.testResultBox.style.color = 'var(--status-green)';
+          els.testResultBox.textContent = imageModels.length
+            ? `连接成功！检测到 ${imageModels.length} 个图像相关模型：${imageModels.slice(0, 6).join(', ')}${imageModels.length > 6 ? '…' : ''}`
+            : `连接成功！接口共返回 ${list.length} 个可用模型。`;
+        } catch (err) {
+          els.testResultBox.style.background = 'var(--status-red-bg)';
+          els.testResultBox.style.color = 'var(--status-red)';
+          els.testResultBox.textContent = `连接失败：${err.message || '请检查 Base URL、API Key 或跨域策略'}`;
+        } finally {
+          els.testConnBtn.disabled = false;
+          els.testConnBtn.textContent = '测试连接 / 拉取模型';
+        }
+      }
+
+      /* ============================================================
+         13. THEME SWITCHING (DEFAULT LIGHT)
+      ============================================================ */
+      function applyTheme(theme) {
+        const t = theme === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+        els.themeIconSun.style.display = t === 'light' ? 'block' : 'none';
+        els.themeIconMoon.style.display = t === 'dark' ? 'block' : 'none';
+        els.themeLabelText.textContent = t === 'light' ? '浅色' : '深色';
+        safeSetLS(LS_THEME, t);
+        refreshAllSquircles();
+      }
+
+      /* ============================================================
+         14. EVENT BINDINGS
+      ============================================================ */
+      function bindEvents() {
+        els.tabStudio.addEventListener('click', () => switchView('studio'));
+        els.tabGallery.addEventListener('click', () => switchView('gallery'));
+        els.goStudioFromEmptyBtn.addEventListener('click', () => switchView('studio'));
+
+        els.themeToggleBtn.addEventListener('click', () => {
+          const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+          applyTheme(next);
+        });
+
+        els.modeGenBtn.addEventListener('click', () => { state.mode = 'generate'; syncAllControls(true); });
+        els.modeEditBtn.addEventListener('click', () => { state.mode = 'edit'; syncAllControls(true); });
+
+        els.promptInput.addEventListener('input', () => {
+          els.charCount.textContent = `${els.promptInput.value.length.toLocaleString()} / 32,000`;
+          updatePayloadPreview();
+        });
+        els.promptInput.addEventListener('keydown', (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+            e.preventDefault();
+            handleGenerate();
+          }
+        });
+        els.promptChips.addEventListener('click', (e) => {
+          const btn = e.target.closest('.chip-btn');
+          if (!btn || !btn.dataset.prompt) return;
+          els.promptInput.value = btn.dataset.prompt;
+          els.charCount.textContent = `${els.promptInput.value.length.toLocaleString()} / 32,000`;
+          updatePayloadPreview();
+        });
+        els.clearPromptBtn.addEventListener('click', () => {
+          els.promptInput.value = '';
+          els.charCount.textContent = '0 / 32,000';
+          updatePayloadPreview();
+        });
+
+        els.refFileInput.addEventListener('change', (e) => { addRefFiles(e.target.files); e.target.value = ''; });
+        els.editZone.addEventListener('dragover', (e) => { e.preventDefault(); els.editZone.style.borderColor = 'var(--text-primary)'; });
+        els.editZone.addEventListener('dragleave', () => { els.editZone.style.borderColor = ''; });
+        els.editZone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          els.editZone.style.borderColor = '';
+          addRefFiles(e.dataTransfer.files);
+        });
+        els.maskFileInput.addEventListener('change', (e) => {
+          const f = e.target.files[0];
+          if (f) {
+            state.maskFile = f;
+            els.maskFileName.textContent = f.name;
+            els.clearMaskBtn.style.display = 'inline-flex';
+            updatePayloadPreview();
+          }
+          e.target.value = '';
+        });
+        els.clearMaskBtn.addEventListener('click', () => {
+          state.maskFile = null;
+          els.maskFileName.textContent = '未选择';
+          els.clearMaskBtn.style.display = 'none';
+          updatePayloadPreview();
+        });
+
+        els.togglePayloadBtn.addEventListener('click', () => {
+          els.payloadDrawer.classList.toggle('visible');
+          updatePayloadPreview();
+        });
+        els.copyPayloadBtn.addEventListener('click', async () => {
+          const ok = await copyText(els.payloadPre.textContent);
+          showToast(ok ? '已复制请求 JSON' : '复制失败', ok ? 'info' : 'error');
+        });
+        els.copyCurlBtn.addEventListener('click', async () => {
+          const url = getEndpointUrl();
+          const jsonStr = JSON.stringify(buildRequestPayload());
+          const curl = `curl "${url}" \\\n  -H "Content-Type: application/json" \\\n  -H "Authorization: Bearer $OPENAI_API_KEY" \\\n  -d '${jsonStr.replace(/'/g, "'\\''")}'`;
+          const ok = await copyText(curl);
+          showToast(ok ? '已复制 cURL 命令' : '复制失败', ok ? 'info' : 'error');
+        });
+
+        els.generateBtn.addEventListener('click', handleGenerate);
+        els.cancelGenBtn.addEventListener('click', () => { if (state.abortController) state.abortController.abort(); });
+
+        els.toggleStageCheckerBtn.addEventListener('click', () => {
+          state.stageChecker = !state.stageChecker;
+          els.outputGrid.querySelectorAll('.output-media').forEach(m => m.classList.toggle('checker', state.stageChecker));
+        });
+        els.stageClearBtn.addEventListener('click', () => { state.stageResults = []; renderStageResults(); });
+
+        /* ---- Custom Animated Dropdown Triggers ---- */
+        els.modelDropdownBtn.addEventListener('click', () => {
+          const enabled = getEnabledModels();
+          const options = enabled.length
+            ? enabled.map(m => ({ value: m.id, label: m.id, sub: m.note || '', group: m.group || '模型' }))
+            : [{ value: state.model, label: state.model, sub: '当前无启用模型，请点下方管理' }];
+          openGlassDropdown(els.modelDropdownBtn, {
+            currentValue: state.model,
+            options,
+            onSelect: (val) => { state.model = val; syncAllControls(false); },
+            footerAction: { label: '管理 / 添加自定义模型…', onClick: openModelManagerModal }
+          });
+        });
+
+        els.svgEffortBtn.addEventListener('click', () => {
+          openGlassDropdown(els.svgEffortBtn, {
+            currentValue: state.svgEffort,
+            options: Object.entries(LABEL_MAPS.svgEffort).map(([value, label]) => ({ value, label })),
+            onSelect: (val) => { state.svgEffort = val; syncAllControls(false); }
+          });
+        });
+
+        els.legacyStyleBtn.addEventListener('click', () => {
+          openGlassDropdown(els.legacyStyleBtn, {
+            currentValue: state.legacyStyle,
+            options: Object.entries(LABEL_MAPS.legacyStyle).map(([value, label]) => ({ value, label })),
+            onSelect: (val) => { state.legacyStyle = val; syncAllControls(false); }
+          });
+        });
+
+        els.legacyRespFormatBtn.addEventListener('click', () => {
+          openGlassDropdown(els.legacyRespFormatBtn, {
+            currentValue: state.legacyRespFormat,
+            options: Object.entries(LABEL_MAPS.legacyRespFormat).map(([value, label]) => ({ value, label })),
+            onSelect: (val) => { state.legacyRespFormat = val; syncAllControls(false); }
+          });
+        });
+
+        els.legacyQualityBtn.addEventListener('click', () => {
+          openGlassDropdown(els.legacyQualityBtn, {
+            currentValue: state.legacyQuality,
+            options: Object.entries(LABEL_MAPS.legacyQuality).map(([value, label]) => ({ value, label })),
+            onSelect: (val) => { state.legacyQuality = val; syncAllControls(false); }
+          });
+        });
+
+        els.galleryModelFilterBtn.addEventListener('click', () => {
+          const models = Array.from(new Set(state.gallery.map(i => i.model).filter(Boolean))).sort();
+          const options = [{ value: 'all', label: '全部模型' }, ...models.map(m => ({ value: m, label: m }))];
+          openGlassDropdown(els.galleryModelFilterBtn, {
+            currentValue: state.galleryModelFilter,
+            options,
+            onSelect: (val) => { state.galleryModelFilter = val; renderGallery(); }
+          });
+        });
+
+        els.galleryFormatFilterBtn.addEventListener('click', () => {
+          openGlassDropdown(els.galleryFormatFilterBtn, {
+            currentValue: state.galleryFormatFilter,
+            options: Object.entries(LABEL_MAPS.galleryFormat).map(([value, label]) => ({ value, label })),
+            onSelect: (val) => { state.galleryFormatFilter = val; renderGallery(); }
+          });
+        });
+
+        els.gallerySortBtn.addEventListener('click', () => {
+          openGlassDropdown(els.gallerySortBtn, {
+            currentValue: state.gallerySort,
+            options: Object.entries(LABEL_MAPS.gallerySort).map(([value, label]) => ({ value, label })),
+            onSelect: (val) => { state.gallerySort = val; renderGallery(); }
+          });
+        });
+
+        // Close dropdown on outside click / scroll / resize
+        document.addEventListener('pointerdown', (e) => {
+          if (!els.dropdownPortal.classList.contains('open')) return;
+          if (els.dropdownPortal.contains(e.target)) return;
+          if (activeDropdownTrigger && activeDropdownTrigger.contains(e.target)) return;
+          closeGlassDropdown();
+        });
+        els.inspectorScroll.addEventListener('scroll', closeGlassDropdown, { passive: true });
+        window.addEventListener('resize', () => {
+          closeGlassDropdown();
+          syncAllGlides(false);
+        });
+
+        /* ---- Model Manager Modal ---- */
+        els.openModelMgrBtn.addEventListener('click', openModelManagerModal);
+        els.closeModelMgrBtn.addEventListener('click', closeModelManagerModal);
+        els.doneModelMgrBtn.addEventListener('click', closeModelManagerModal);
+        els.modelMgrModal.addEventListener('click', (e) => { if (e.target === els.modelMgrModal) closeModelManagerModal(); });
+        els.addModelBtn.addEventListener('click', addCustomModel);
+        els.newModelIdInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addCustomModel(); } });
+        els.fetchModelsBtn.addEventListener('click', fetchRemoteImageModels);
+        els.resetDefaultModelsBtn.addEventListener('click', () => {
+          modelRegistry = JSON.parse(JSON.stringify(DEFAULT_MODELS));
+          saveModels();
+          ensureValidSelectedModel();
+          renderModelManagerList();
+          syncAllControls(false);
+          showToast('已恢复默认模型列表');
+        });
+
+        /* ---- Size & Segmented Gliding Controls ---- */
+        els.sizeGrid.addEventListener('click', (e) => {
+          const btn = e.target.closest('.size-option');
+          if (!btn) return;
+          state.sizeMode = btn.dataset.size;
+          syncAllControls(true);
+        });
+        els.customW.addEventListener('input', () => { state.customW = parseInt(els.customW.value, 10) || 0; syncAllControls(false); });
+        els.customH.addEventListener('input', () => { state.customH = parseInt(els.customH.value, 10) || 0; syncAllControls(false); });
+        els.snap16Btn.addEventListener('click', () => {
+          const clamp = (v, min, max) => Math.min(max, Math.max(min, Math.round(v / 16) * 16));
+          state.customW = clamp(state.customW || 1024, 256, 3840);
+          state.customH = clamp(state.customH || 1024, 256, 2160);
+          els.customW.value = state.customW;
+          els.customH.value = state.customH;
+          syncAllControls(false);
+        });
+
+        function bindSegGroup(container, key) {
+          container.addEventListener('click', (e) => {
+            const btn = e.target.closest('.seg-btn');
+            if (!btn || btn.disabled) return;
+            state[key] = key === 'partialImages' ? Number(btn.dataset.val) : btn.dataset.val;
+            syncAllControls(true);
+          });
+        }
+        bindSegGroup(els.qualityGroup, 'quality');
+        bindSegGroup(els.formatGroup, 'outputFormat');
+        bindSegGroup(els.bgGroup, 'background');
+        bindSegGroup(els.complexityGroup, 'complexity');
+        bindSegGroup(els.fidelityGroup, 'inputFidelity');
+        bindSegGroup(els.moderationGroup, 'moderation');
+        bindSegGroup(els.partialGroup, 'partialImages');
+
+        els.compressionRange.addEventListener('input', () => { state.outputCompression = Number(els.compressionRange.value); syncAllControls(false); });
+        els.gifFrameCount.addEventListener('input', () => { state.frameCount = Number(els.gifFrameCount.value); syncAllControls(false); });
+        els.gifFrameDuration.addEventListener('input', () => { state.frameDurationMs = Math.max(20, parseInt(els.gifFrameDuration.value, 10) || 200); syncAllControls(false); });
+        els.svgModelInput.addEventListener('input', () => { state.svgModel = els.svgModelInput.value; updatePayloadPreview(); });
+        els.countRange.addEventListener('input', () => { state.n = Number(els.countRange.value); syncAllControls(false); });
+        els.streamSwitch.addEventListener('click', () => {
+          if (els.streamSwitch.disabled) return;
+          state.stream = !state.stream;
+          syncAllControls(true);
+        });
+
+        els.advancedToggleBtn.addEventListener('click', () => {
+          const open = els.advancedBody.classList.toggle('open');
+          els.advancedToggleBtn.setAttribute('aria-expanded', String(open));
+          els.advancedChevron.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+        });
+        els.safetyIdInput.addEventListener('input', () => { state.safetyIdentifier = els.safetyIdInput.value; updatePayloadPreview(); });
+        els.userParamInput.addEventListener('input', () => { state.userParam = els.userParamInput.value; updatePayloadPreview(); });
+
+        /* ---- Gallery Toolbar ---- */
+        els.gallerySearchInput.addEventListener('input', renderGallery);
+        els.toggleBatchBtn.addEventListener('click', () => {
+          state.batchMode = !state.batchMode;
+          if (!state.batchMode) state.selectedIds.clear();
+          renderGallery();
+        });
+        els.selectAllBtn.addEventListener('click', () => {
+          const list = getFilteredGallery();
+          if (state.selectedIds.size === list.length && list.length > 0) state.selectedIds.clear();
+          else list.forEach(i => state.selectedIds.add(i.id));
+          renderGallery();
+        });
+        els.batchDeleteBtn.addEventListener('click', async () => {
+          const ids = Array.from(state.selectedIds);
+          if (!ids.length) return;
+          const ok = await askConfirm('批量删除图像', `确定要删除已选中的 ${ids.length} 张图像吗？此操作无法撤销。`);
+          if (!ok) return;
+          await dbDeleteMany(ids);
+          const idSet = new Set(ids);
+          state.gallery = state.gallery.filter(i => !idSet.has(i.id));
+          state.stageResults = state.stageResults.filter(i => !idSet.has(i.id));
+          state.selectedIds.clear();
+          state.batchMode = false;
+          renderStageResults();
+          renderGallery();
+          showToast(`已删除 ${ids.length} 张图像`);
+        });
+        els.clearAllGalleryBtn.addEventListener('click', async () => {
+          if (!state.gallery.length) { showToast('图库已经是空的'); return; }
+          const ok = await askConfirm('清空全部图库', `确定要永久清空本地保存的全部 ${state.gallery.length} 张图像吗？`);
+          if (!ok) return;
+          await dbClearAll();
+          state.gallery = [];
+          state.stageResults = [];
+          state.selectedIds.clear();
+          state.batchMode = false;
+          renderStageResults();
+          renderGallery();
+          showToast('已清空图库');
+        });
+
+        /* ---- Settings Modal ---- */
+        els.openSettingsBtn.addEventListener('click', openSettingsModal);
+        els.closeSettingsBtn.addEventListener('click', closeSettingsModal);
+        els.cancelSettingsBtn.addEventListener('click', closeSettingsModal);
+        els.settingsModal.addEventListener('click', (e) => { if (e.target === els.settingsModal) closeSettingsModal(); });
+        els.baseUrlInput.addEventListener('input', updateResolvedUrlPreview);
+        els.toggleKeyVisBtn.addEventListener('click', () => {
+          const isPwd = els.apiKeyInput.type === 'password';
+          els.apiKeyInput.type = isPwd ? 'text' : 'password';
+          els.toggleKeyVisBtn.textContent = isPwd ? '隐藏' : '显示';
+        });
+        els.addNewProfileBtn.addEventListener('click', () => {
+          const newP = { id: 'prof_' + Date.now(), name: `中转站 ${profiles.length + 1}`, baseUrl: '', apiKey: '' };
+          profiles.push(newP);
+          state.editingProfileId = newP.id;
+          loadEditingProfileToForm();
+          els.profileNameInput.focus();
+        });
+        els.deleteProfileBtn.addEventListener('click', () => {
+          if (profiles.length <= 1) return;
+          profiles = profiles.filter(p => p.id !== state.editingProfileId);
+          if (!profiles.some(p => p.id === activeProfileId)) activeProfileId = profiles[0].id;
+          state.editingProfileId = profiles[0].id;
+          safeSetLS(LS_PROFILES, profiles);
+          safeSetLS(LS_ACTIVE_PROFILE, activeProfileId);
+          loadEditingProfileToForm();
+          updateApiStatusUI();
+          showToast('已删除该配置预设');
+        });
+        els.saveSettingsBtn.addEventListener('click', () => {
+          const p = profiles.find(x => x.id === state.editingProfileId);
+          if (p) {
+            p.name = els.profileNameInput.value.trim() || '未命名配置';
+            p.baseUrl = els.baseUrlInput.value.trim() || 'https://api.openai.com/v1';
+            p.apiKey = els.apiKeyInput.value.trim();
+            activeProfileId = p.id;
+            safeSetLS(LS_PROFILES, profiles);
+            safeSetLS(LS_ACTIVE_PROFILE, activeProfileId);
+          }
+          updateApiStatusUI();
+          updatePayloadPreview();
+          closeSettingsModal();
+          showToast('API 配置已保存并生效');
+        });
+        els.testConnBtn.addEventListener('click', testConnectionAndFetchModels);
+
+        /* ---- Lightbox ---- */
+        els.closeLightboxBtn.addEventListener('click', closeLightbox);
+        els.lightboxModal.addEventListener('click', (e) => { if (e.target === els.lightboxModal) closeLightbox(); });
+        els.lightboxCheckerBtn.addEventListener('click', () => {
+          state.lightboxChecker = !state.lightboxChecker;
+          els.lightboxMedia.classList.toggle('checker', state.lightboxChecker);
+        });
+        els.lbCopyPromptBtn.addEventListener('click', async () => {
+          const ok = await copyText(els.lbPromptText.textContent);
+          showToast(ok ? '已复制提示词' : '复制失败', ok ? 'info' : 'error');
+        });
+        els.lbReusePromptBtn.addEventListener('click', () => {
+          const item = state.gallery.find(x => x.id === state.lightboxItemId);
+          if (item) reusePromptOnly(item);
+        });
+        els.lbReuseAllBtn.addEventListener('click', () => {
+          const item = state.gallery.find(x => x.id === state.lightboxItemId);
+          if (item) reuseAllParams(item);
+        });
+        els.lbSendEditBtn.addEventListener('click', () => {
+          const item = state.gallery.find(x => x.id === state.lightboxItemId);
+          if (item) sendItemToEdit(item);
+        });
+        els.lbDownloadBtn.addEventListener('click', () => {
+          const item = state.gallery.find(x => x.id === state.lightboxItemId);
+          if (item) downloadDataUrl(item.src, `prism_${item.model}_${item.createdAt}.${extFromFormat(item.format)}`);
+        });
+        els.lbDeleteBtn.addEventListener('click', () => {
+          if (state.lightboxItemId) deleteSingleItem(state.lightboxItemId);
+        });
+
+        /* ---- Confirm Modal & Escape ---- */
+        els.confirmCancelBtn.addEventListener('click', () => closeConfirm(false));
+        els.confirmOkBtn.addEventListener('click', () => closeConfirm(true));
+        els.confirmModal.addEventListener('click', (e) => { if (e.target === els.confirmModal) closeConfirm(false); });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key !== 'Escape') return;
+          if (els.dropdownPortal.classList.contains('open')) closeGlassDropdown();
+          else if (els.confirmModal.classList.contains('open')) closeConfirm(false);
+          else if (els.lightboxModal.classList.contains('open')) closeLightbox();
+          else if (els.modelMgrModal.classList.contains('open')) closeModelManagerModal();
+          else if (els.settingsModal.classList.contains('open')) closeSettingsModal();
+        });
+      }
+
+      /* ============================================================
+         15. BOOTSTRAP
+      ============================================================ */
+      async function init() {
+        const savedTheme = safeGetLS(LS_THEME, 'light');
+        applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+        initSquircles();
+        bindEvents();
+        updateApiStatusUI();
+        syncAllControls(false);
+        renderRefThumbs();
+        requestAnimationFrame(() => syncAllGlides(false));
+
+        const stored = await dbGetAll();
+        state.gallery = stored.sort((a, b) => b.createdAt - a.createdAt);
+        renderGallery();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
