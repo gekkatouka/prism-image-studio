@@ -184,63 +184,171 @@
       transition: none !important;
     }
 
-    /* App Shell */
+    /* App Shell — Maximum Workspace Area (no full-width topbar) */
     .app-shell {
-      max-width: 1420px;
+      max-width: 1460px;
       margin: 0 auto;
-      padding: 16px 20px 36px;
+      padding: 14px 18px 28px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
       min-height: 100vh;
     }
 
-    /* Top Bar */
-    .topbar {
+    /* Single Persistent Global Top-Right Dock (identical position & gliding pill across Studio & Gallery) */
+    .global-corner-dock {
+      position: sticky;
+      top: 14px;
+      align-self: flex-end;
+      width: 396px;
+      height: 56px;
+      padding: 8px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 10px 14px;
-      position: sticky;
-      top: 12px;
-      z-index: 40;
+      gap: 8px;
+      z-index: 45;
+      margin-bottom: -70px;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-    }
-    .brand-mark {
-      width: 38px;
-      height: 38px;
+    .cost-card-grid {
       display: grid;
-      place-items: center;
-      background: var(--accent-solid);
-      color: var(--accent-solid-text);
-      flex-shrink: 0;
-      box-shadow: var(--surface-active-shadow);
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
-    .brand-text {
+    .cost-mini-tile {
+      padding: 9px 11px;
+      background: var(--surface-tile);
+      border: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
+      gap: 2px;
       min-width: 0;
     }
-    .brand-title {
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      white-space: nowrap;
-    }
-    .brand-sub {
-      font-size: 11px;
+    .cost-mini-label {
+      font-size: 10.5px;
       color: var(--text-tertiary);
-      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .cost-mini-val {
+      font-size: 15px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: nowrap;
     }
+    .cost-mini-sub {
+      font-size: 10px;
+      color: var(--text-tertiary);
+      font-family: var(--font-mono);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .model-price-editor {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-subtle);
+    }
+    .model-price-editor.open {
+      display: flex;
+    }
+    .price-edit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .model-row-wrap {
+      display: flex;
+      flex-direction: column;
+      padding: 10px 12px;
+      background: var(--surface-tile);
+      border: 1px solid var(--border-subtle);
+      transition: opacity 160ms ease;
+    }
+    .model-row-wrap.hidden-model {
+      opacity: 0.56;
+    }
+    .model-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .sidebar-dock-tools {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .settings-icon-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 11px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-recessed);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+      white-space: nowrap;
+    }
+    .settings-icon-btn:hover {
+      background: var(--surface-recessed-hover);
+      border-color: var(--border-strong);
+    }
+    .settings-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      padding: 4px;
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-subtle);
+    }
+    .settings-tab-btn {
+      position: relative;
+      z-index: 1;
+      padding: 7px 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+      transition: color 180ms ease;
+      white-space: nowrap;
+    }
+    .settings-tab-btn:hover {
+      color: var(--text-primary);
+    }
+    .settings-tab-btn.active {
+      color: #181a1f;
+      font-weight: 600;
+    }
+    .settings-pane {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .settings-pane.active {
+      display: flex;
+    }
+
 
     /* Segmented Navigation */
     .nav-segmented {
@@ -485,6 +593,82 @@
       gap: 7px;
       flex-wrap: wrap;
     }
+    .prompt-bar-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .prompt-bar-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .prompt-chip-saved {
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      background: var(--surface-tile);
+      border: 1px solid var(--border-subtle);
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s var(--ease-ios);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      max-width: 180px;
+    }
+    .prompt-chip-saved span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .prompt-chip-saved:hover {
+      background: var(--surface-tile-hover);
+      border-color: var(--border-strong);
+    }
+    .prompt-chip-saved:active {
+      transform: scale(0.97);
+    }
+    .prompt-empty-hint {
+      font-size: 11.5px;
+      color: var(--text-tertiary);
+    }
+    .prompt-mgr-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .prompt-mgr-textarea {
+      width: 100%;
+      min-height: 76px;
+      max-height: 180px;
+      resize: vertical;
+      padding: 9px 12px;
+      background: var(--surface-tile);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12.5px;
+      line-height: 1.5;
+      outline: none;
+    }
+    .prompt-mgr-textarea:focus {
+      border-color: var(--border-strong);
+    }
+    .res-tier-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    #resolutionGroup {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
     .chip-btn {
       padding: 6px 12px;
       font-size: 11.5px;
@@ -703,7 +887,7 @@
     /* Stage / Output Canvas */
     .stage-card {
       padding: var(--pad-outer);
-      min-height: 410px;
+      min-height: 490px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -737,7 +921,7 @@
 
     .stage-empty {
       flex: 1;
-      min-height: 336px;
+      min-height: 410px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -881,17 +1065,20 @@
       gap: 5px;
     }
 
-    /* Right Inspector Shell */
+    /* Right Inspector Shell — Sits neatly below the persistent top-right dock */
     .inspector-shell {
       position: sticky;
-      top: 76px;
+      top: 84px;
+      margin-top: 70px;
       padding: var(--pad-outer);
+      display: flex;
+      flex-direction: column;
     }
     .inspector-scroll {
       display: flex;
       flex-direction: column;
       gap: 12px;
-      max-height: calc(100vh - 122px);
+      max-height: calc(100vh - 126px);
       overflow-y: auto;
       padding-right: 2px;
       scrollbar-width: thin;
@@ -1335,11 +1522,13 @@
       gap: 16px;
     }
     .gallery-toolbar {
-      padding: var(--pad-outer);
+      width: calc(100% - 412px);
+      min-height: 56px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
     .gallery-filters {
@@ -1760,11 +1949,20 @@
 
     /* Responsive */
     @media (max-width: 1024px) {
+      .global-corner-dock {
+        width: 100%;
+        margin-bottom: 0;
+        top: 10px;
+      }
+      .gallery-toolbar {
+        width: 100%;
+      }
       .studio-grid {
         grid-template-columns: 1fr;
       }
       .inspector-shell {
         position: static;
+        margin-top: 0;
       }
       .inspector-scroll {
         max-height: none;
@@ -1782,25 +1980,9 @@
       .app-shell {
         padding: 10px 12px 28px;
       }
-      .topbar {
-        flex-wrap: wrap;
-        padding: 10px 12px;
-      }
-      .brand-sub {
-        display: none;
-      }
-      .endpoint-pill {
-        max-width: 132px;
-      }
-      .nav-segmented {
-        order: 3;
-        width: 100%;
-        justify-content: space-between;
-      }
       .nav-tab {
-        flex: 1;
-        justify-content: center;
-        padding: 7px 8px;
+        padding: 6px 11px;
+        font-size: 12.5px;
       }
       .model-add-row {
         grid-template-columns: 1fr;
@@ -1822,44 +2004,26 @@
 
 
   <div class="app-shell">
-    <!-- Top Floating Vector-Squircle Bar -->
-    <header class="topbar sq-panel" data-sq-r="30">
-      <div class="brand">
-        <div class="brand-mark sq-inner" data-sq-clip="12" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/>
-            <path d="M12 12l8-4.5"/>
-            <path d="M12 12v9"/>
-            <path d="M12 12L4 7.5"/>
-          </svg>
-        </div>
-        <div class="brand-text">
-          <span class="brand-title">Prism Image Studio</span>
-          <span class="brand-sub">OpenAI GPT Image · 中转站兼容客户端</span>
-        </div>
-      </div>
-
+    <!-- Single Persistent Top-Right Dock (identical position & gliding pill in both Studio and Gallery) -->
+    <header class="global-corner-dock sq-panel" data-sq-r="28">
       <nav class="nav-segmented glide-track sq-pill" id="navTrack" aria-label="主导航">
-        <button class="nav-tab sq-pill active" data-view="studio" id="tabStudio">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
+        <button class="nav-tab sq-pill active" data-view="studio" id="tabStudio" style="padding:6px 14px;font-size:12.5px;">
           <span>创作台</span>
         </button>
-        <button class="nav-tab sq-pill" data-view="gallery" id="tabGallery">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-          <span>图库管理</span>
-          <span class="badge-count sq-pill" id="galleryCountBadge">0</span>
+        <button class="nav-tab sq-pill" data-view="gallery" id="tabGallery" style="padding:6px 14px;font-size:12.5px;">
+          <span>图库</span>
+          <span class="badge-count sq-pill" id="galleryCountBadge" data-gallery-badge>0</span>
         </button>
       </nav>
-
-      <div class="topbar-actions">
-        <button class="endpoint-pill sq-pill" id="openSettingsBtn" title="配置 API Key 与中转站 Base URL">
-          <span class="status-dot missing" id="apiStatusDot"></span>
-          <span class="ep-label" id="apiStatusLabel">配置 API / 中转站</span>
+      <div class="sidebar-dock-tools">
+        <button type="button" class="settings-icon-btn sq-pill" id="openSettingsBtn" data-open-settings="api" title="API、模型管理、计费、提示词与配置备份">
+          <span class="status-dot missing" id="apiStatusDot" data-api-dot></span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+          <span>设置</span>
         </button>
-        <button class="theme-pill sq-pill" id="themeToggleBtn" title="切换白色/黑色主题">
-          <svg id="themeIconSun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-          <svg id="themeIconMoon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-          <span id="themeLabelText">浅色</span>
+        <button type="button" class="icon-btn sq-pill" id="themeToggleBtn" data-theme-toggle title="切换浅色/深色主题">
+          <svg id="themeIconSun" class="theme-sun-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="themeIconMoon" class="theme-moon-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
       </div>
     </header>
@@ -1922,11 +2086,15 @@
               <textarea id="promptInput" class="prompt-input" maxlength="32000" placeholder="描述你想生成的画面细节、光影材质、构图景别与风格……"></textarea>
             </div>
 
-            <div class="prompt-chips" id="promptChips">
-              <button class="chip-btn sq-pill" data-prompt="极简建筑摄影，晨雾中的清水混凝土美术馆，柔和漫射天光穿透落地玻璃，水面呈现清晰倒影，哈苏中画幅质感，干净构图">极简建筑摄影</button>
-              <button class="chip-btn sq-pill" data-prompt="透明流体玻璃材质的未来主义耳机悬浮在纯白磨砂背景前，边缘呈现细腻的光学折射与柔和银白色高光，微距商业产品摄影，8K超清细节">流体玻璃产品</button>
-              <button class="chip-btn sq-pill" data-prompt="透明背景的精致立体磨砂玻璃相机图标，苹果设计语言，柔和顶光与连续贝塞尔圆角，极简质感，无文字">透明背景图标</button>
-              <button class="chip-btn sq-pill" data-prompt="雨夜东京涩谷街头，湿润柏油路面反射暖白色车灯与橱窗柔光，35mm胶片颗粒，克制电影色调，浅景深">雨夜胶片街景</button>
+            <div class="prompt-bar-wrap">
+              <div class="prompt-chips" id="promptChips"></div>
+              <div class="prompt-bar-actions">
+                <button type="button" class="chip-btn sq-pill" id="quickSavePromptBtn">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+                  存为常用
+                </button>
+                <button type="button" class="chip-btn sq-pill" id="openPromptMgrBtn">管理提示词</button>
+              </div>
             </div>
 
             <div class="composer-footer">
@@ -2014,8 +2182,44 @@
               </button>
             </div>
 
-            <!-- Size & Aspect Ratio (2D Gliding Tile!) -->
+            <!-- Compact Billing / Cost Summary Mini-Cards -->
+            <div class="sq-card param-group" id="costSummaryCard">
+              <div class="param-label-row">
+                <span class="param-label">费用统计</span>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <button type="button" class="chip-btn sq-pill" id="editModelPriceShortcutBtn" style="padding:2px 9px;font-size:10.5px;">设单价</button>
+                  <button type="button" class="chip-btn sq-pill" id="resetCostStatsBtn" style="padding:2px 9px;font-size:10.5px;">清零</button>
+                </div>
+              </div>
+              <div class="cost-card-grid">
+                <div class="cost-mini-tile sq-inner">
+                  <div class="cost-mini-label"><span>单次消耗</span></div>
+                  <div class="cost-mini-val" id="lastCostVal">—</div>
+                  <div class="cost-mini-sub" id="lastCostSub">尚无生成记录</div>
+                </div>
+                <div class="cost-mini-tile sq-inner">
+                  <div class="cost-mini-label"><span>累计计费</span></div>
+                  <div class="cost-mini-val" id="totalCostVal">$0.0000</div>
+                  <div class="cost-mini-sub" id="totalCostSub">共 0 次调用</div>
+                </div>
+              </div>
+              <div id="activeModelRateHint" style="font-size:11px;color:var(--text-tertiary);font-family:var(--font-mono);">当前计费规则：未设置</div>
+            </div>
+
+            <!-- Size, Aspect Ratio & Resolution/Clarity (1K / 2K / 4K) -->
             <div class="sq-card param-group">
+              <div class="res-tier-row">
+                <div class="param-label-row">
+                  <span class="param-label">画面清晰度 / 分辨率档位</span>
+                  <span class="param-val" id="resTierReadout">标准 1K</span>
+                </div>
+                <div class="seg-grid glide-track sq-pill" id="resolutionGroup">
+                  <button class="seg-btn sq-pill active" data-val="1k">标准 1K</button>
+                  <button class="seg-btn sq-pill" data-val="2k">高清 2K</button>
+                  <button class="seg-btn sq-pill" data-val="4k">超清 4K</button>
+                </div>
+              </div>
+
               <div class="param-label-row">
                 <span class="param-label">生图比例与尺寸 (size)</span>
                 <span class="param-val" id="sizeReadout">auto</span>
@@ -2024,47 +2228,47 @@
                 <button class="size-option sq-inner active" data-size="auto">
                   <div class="size-glyph" style="width:16px;height:16px;border-style:dashed;"></div>
                   <span class="size-name">自动</span>
-                  <span class="size-dim">auto</span>
+                  <span class="size-dim" data-dim-for="auto">auto</span>
                 </button>
-                <button class="size-option sq-inner" data-size="1024x1024">
+                <button class="size-option sq-inner" data-size="1:1">
                   <div class="size-glyph" style="width:16px;height:16px;"></div>
                   <span class="size-name">1:1</span>
-                  <span class="size-dim">1024×1024</span>
+                  <span class="size-dim" data-dim-for="1:1">1024×1024</span>
                 </button>
-                <button class="size-option sq-inner" data-size="1536x1024">
+                <button class="size-option sq-inner" data-size="3:2">
                   <div class="size-glyph" style="width:20px;height:13px;"></div>
                   <span class="size-name">3:2 横版</span>
-                  <span class="size-dim">1536×1024</span>
+                  <span class="size-dim" data-dim-for="3:2">1536×1024</span>
                 </button>
-                <button class="size-option sq-inner" data-size="1024x1536">
+                <button class="size-option sq-inner" data-size="2:3">
                   <div class="size-glyph" style="width:13px;height:20px;"></div>
                   <span class="size-name">2:3 竖版</span>
-                  <span class="size-dim">1024×1536</span>
+                  <span class="size-dim" data-dim-for="2:3">1024×1536</span>
                 </button>
-                <button class="size-option sq-inner" data-size="1536x864">
+                <button class="size-option sq-inner" data-size="16:9">
                   <div class="size-glyph" style="width:22px;height:12px;"></div>
                   <span class="size-name">16:9 宽屏</span>
-                  <span class="size-dim">1536×864</span>
+                  <span class="size-dim" data-dim-for="16:9">1536×864</span>
                 </button>
-                <button class="size-option sq-inner" data-size="864x1536">
+                <button class="size-option sq-inner" data-size="9:16">
                   <div class="size-glyph" style="width:12px;height:22px;"></div>
                   <span class="size-name">9:16 手机</span>
-                  <span class="size-dim">864×1536</span>
+                  <span class="size-dim" data-dim-for="9:16">864×1536</span>
                 </button>
-                <button class="size-option sq-inner" data-size="1792x1024">
+                <button class="size-option sq-inner" data-size="7:4">
                   <div class="size-glyph" style="width:22px;height:13px;"></div>
                   <span class="size-name">7:4 宽幅</span>
-                  <span class="size-dim">1792×1024</span>
+                  <span class="size-dim" data-dim-for="7:4">1792×1024</span>
                 </button>
-                <button class="size-option sq-inner" data-size="1024x1792">
+                <button class="size-option sq-inner" data-size="4:7">
                   <div class="size-glyph" style="width:13px;height:22px;"></div>
                   <span class="size-name">4:7 长图</span>
-                  <span class="size-dim">1024×1792</span>
+                  <span class="size-dim" data-dim-for="4:7">1024×1792</span>
                 </button>
                 <button class="size-option sq-inner" data-size="custom">
                   <div class="size-glyph" style="width:18px;height:14px;border-style:dotted;"></div>
                   <span class="size-name">自定义</span>
-                  <span class="size-dim">W×H</span>
+                  <span class="size-dim" data-dim-for="custom">W×H</span>
                 </button>
               </div>
               <div class="custom-size-box" id="customSizeBox">
@@ -2294,6 +2498,7 @@
 
           <div class="gallery-actions">
             <span id="storageStatLabel" style="font-size:11.5px;color:var(--text-tertiary);font-family:var(--font-mono);">共 0 张</span>
+
             <button class="btn btn-sm sq-pill" id="toggleBatchBtn">批量管理</button>
             <button class="btn btn-sm sq-pill" id="selectAllBtn" style="display:none;">全选</button>
             <button class="btn btn-sm btn-danger sq-pill" id="batchDeleteBtn" style="display:none;">删除所选 (0)</button>
@@ -2319,100 +2524,149 @@
     <div class="gselect-footer" id="glassDropdownFooter" style="display:none;"></div>
   </div>
 
-  <!-- MODEL MANAGER MODAL -->
-  <div class="modal-backdrop" id="modelMgrModal" role="dialog" aria-modal="true" aria-labelledby="modelMgrTitle">
-    <div class="sq-panel modal-card" data-sq-r="36">
-      <div class="modal-header">
-        <div>
-          <h2 class="modal-title" id="modelMgrTitle">模型管理</h2>
-          <p style="font-size:12px;color:var(--text-secondary);margin-top:2px;">添加中转站自定义模型，自由开关显示或删除不需要的预设模型。</p>
-        </div>
-        <button class="icon-btn sq-pill" id="closeModelMgrBtn" aria-label="关闭模型管理">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-
-      <!-- Add Custom Model -->
-      <div class="sq-card param-group">
-        <div class="param-label-row">
-          <span class="param-label">添加自定义模型</span>
-          <button class="chip-btn sq-pill" id="fetchModelsBtn" style="padding:3px 10px;font-size:11px;">从当前接口拉取</button>
-        </div>
-        <div class="model-add-row">
-          <input type="text" id="newModelIdInput" class="field-input sq-inner" placeholder="模型 ID，如 gpt-image-1 / flux-pro" />
-          <input type="text" id="newModelNoteInput" class="field-input sq-inner" placeholder="备注说明（可选）" />
-          <button class="btn btn-primary btn-sm sq-pill" id="addModelBtn">添加</button>
-        </div>
-      </div>
-
-      <!-- Model Registry List -->
-      <div class="sq-card param-group">
-        <div class="param-label-row">
-          <span class="param-label">已配置模型列表（开关控制是否在下拉菜单中显示）</span>
-          <span class="param-val" id="modelMgrCountLabel">0 / 0 显示</span>
-        </div>
-        <div class="model-list" id="modelMgrList"></div>
-      </div>
-
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-sm sq-pill" id="resetDefaultModelsBtn">恢复默认预设</button>
-        <button class="btn btn-primary sq-pill" id="doneModelMgrBtn">完成</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- SETTINGS MODAL (API Key, Base URL, Relay Profiles) -->
+  <!-- UNIFIED SETTINGS SECONDARY PAGE MODAL (API & Backup / Models / Prompts) -->
   <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
-    <div class="sq-panel modal-card" data-sq-r="36">
+    <div class="sq-panel modal-card" data-sq-r="36" style="max-width:680px;">
       <div class="modal-header">
         <div>
-          <h2 class="modal-title" id="settingsModalTitle">API 与中转站配置</h2>
-          <p style="font-size:12px;color:var(--text-secondary);margin-top:2px;">配置仅保存在当前浏览器本地，直接请求你填写的接口地址。</p>
+          <h2 class="modal-title" id="settingsModalTitle">设置中心</h2>
+          <p style="font-size:12px;color:var(--text-secondary);margin-top:2px;">统一管理接口中转站、模型列表、常用提示词与配置文件备份。</p>
         </div>
         <button class="icon-btn sq-pill" id="closeSettingsBtn" aria-label="关闭设置">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
 
-      <div class="sq-card param-group">
-        <div class="param-label-row">
-          <span class="param-label">已保存配置预设</span>
-          <button class="chip-btn sq-pill" id="addNewProfileBtn">+ 新建预设</button>
-        </div>
-        <div class="profile-bar" id="profileBar"></div>
+      <div class="settings-tabs glide-track sq-pill" id="settingsTabsTrack" role="tablist">
+        <button type="button" class="settings-tab-btn sq-pill active" data-stab="api">API 与配置备份</button>
+        <button type="button" class="settings-tab-btn sq-pill" data-stab="models">模型管理</button>
+        <button type="button" class="settings-tab-btn sq-pill" data-stab="prompts">常用提示词</button>
       </div>
 
-      <div class="sq-card param-group" style="gap:10px;">
-        <div>
-          <label class="param-label" for="profileNameInput" style="display:block;margin-bottom:5px;">预设名称</label>
-          <input type="text" id="profileNameInput" class="field-input sq-inner" placeholder="例如：主用中转站 / OpenAI 官方" />
+      <!-- TAB 1: API & CONFIG BACKUP -->
+      <div class="settings-pane active" id="settingsPaneApi">
+        <div class="sq-card param-group">
+          <div class="param-label-row">
+            <span class="param-label">已保存接口预设</span>
+            <button class="chip-btn sq-pill" id="addNewProfileBtn">+ 新建预设</button>
+          </div>
+          <div class="profile-bar" id="profileBar"></div>
         </div>
-        <div>
-          <label class="param-label" for="baseUrlInput" style="display:block;margin-bottom:5px;">Base URL（支持中转站域名）</label>
-          <input type="url" id="baseUrlInput" class="field-input sq-inner" placeholder="https://api.openai.com/v1" />
+
+        <div class="sq-card param-group" style="gap:10px;">
+          <div>
+            <label class="param-label" for="profileNameInput" style="display:block;margin-bottom:5px;">预设名称</label>
+            <input type="text" id="profileNameInput" class="field-input sq-inner" placeholder="例如：主用中转站 / OpenAI 官方" />
+          </div>
+          <div>
+            <label class="param-label" for="baseUrlInput" style="display:block;margin-bottom:5px;">Base URL（支持中转站域名）</label>
+            <input type="url" id="baseUrlInput" class="field-input sq-inner" placeholder="https://api.openai.com/v1" />
+          </div>
+          <div class="endpoint-preview sq-inner" id="resolvedUrlPreview">
+            实际请求地址：https://api.openai.com/v1/images/generations
+          </div>
+          <div>
+            <label class="param-label" for="apiKeyInput" style="display:block;margin-bottom:5px;">API Key</label>
+            <div style="display:flex;gap:6px;">
+              <input type="password" id="apiKeyInput" class="field-input sq-inner" placeholder="sk-..." autocomplete="off" />
+              <button class="btn btn-sm sq-pill" id="toggleKeyVisBtn" type="button">显示</button>
+            </div>
+          </div>
         </div>
-        <div class="endpoint-preview sq-inner" id="resolvedUrlPreview">
-          实际请求地址：https://api.openai.com/v1/images/generations
+
+        <div class="sq-card param-group" style="gap:10px;">
+          <div class="param-label-row">
+            <span class="param-label">配置备份与迁移（导入 / 导出）</span>
+            <span class="param-val">.config.json</span>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div style="font-size:12px;font-weight:500;color:var(--text-primary);">导出包含 API Key</div>
+              <div style="font-size:11px;color:var(--text-tertiary);">同步导出接口预设、模型列表、默认模型、生图参数与常用提示词</div>
+            </div>
+            <button type="button" class="ios-switch on" id="exportIncludeKeysSwitch" role="switch" aria-checked="true" aria-label="导出包含 API Key"></button>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm sq-pill" id="exportConfigBtn">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              导出配置文件
+            </button>
+            <label class="btn btn-sm sq-pill" for="importConfigInput" style="cursor:pointer;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              导入配置文件
+            </label>
+            <input type="file" id="importConfigInput" accept=".json,application/json" hidden />
+          </div>
         </div>
-        <div>
-          <label class="param-label" for="apiKeyInput" style="display:block;margin-bottom:5px;">API Key</label>
-          <div style="display:flex;gap:6px;">
-            <input type="password" id="apiKeyInput" class="field-input sq-inner" placeholder="sk-..." autocomplete="off" />
-            <button class="btn btn-sm sq-pill" id="toggleKeyVisBtn" type="button">显示</button>
+
+        <div id="testResultBox" style="display:none;padding:10px 14px;font-size:12px;" class="sq-inner"></div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-sm sq-pill" id="testConnBtn">测试连接 / 拉取模型</button>
+            <button class="btn btn-sm btn-danger sq-pill" id="deleteProfileBtn">删除此预设</button>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn sq-pill" id="cancelSettingsBtn">取消</button>
+            <button class="btn btn-primary sq-pill" id="saveSettingsBtn">保存并应用</button>
           </div>
         </div>
       </div>
 
-      <div id="testResultBox" style="display:none;padding:10px 14px;font-size:12px;" class="sq-inner"></div>
-
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-        <div style="display:flex;gap:8px;">
-          <button class="btn btn-sm sq-pill" id="testConnBtn">测试连接 / 拉取模型</button>
-          <button class="btn btn-sm btn-danger sq-pill" id="deleteProfileBtn">删除此预设</button>
+      <!-- TAB 2: MODEL MANAGEMENT -->
+      <div class="settings-pane" id="settingsPaneModels">
+        <div class="sq-card param-group">
+          <div class="param-label-row">
+            <span class="param-label">添加自定义模型</span>
+            <button class="chip-btn sq-pill" id="fetchModelsBtn" style="padding:3px 10px;font-size:11px;">从当前接口拉取</button>
+          </div>
+          <div class="model-add-row">
+            <input type="text" id="newModelIdInput" class="field-input sq-inner" placeholder="模型 ID，如 gpt-image-1 / flux-pro" />
+            <input type="text" id="newModelNoteInput" class="field-input sq-inner" placeholder="备注说明（可选）" />
+            <button class="btn btn-primary btn-sm sq-pill" id="addModelBtn">添加</button>
+          </div>
         </div>
-        <div style="display:flex;gap:8px;">
-          <button class="btn sq-pill" id="cancelSettingsBtn">取消</button>
-          <button class="btn btn-primary sq-pill" id="saveSettingsBtn">保存并应用</button>
+
+        <div class="sq-card param-group">
+          <div class="param-label-row">
+            <span class="param-label">已配置模型列表（开关控制是否在下拉菜单中显示）</span>
+            <span class="param-val" id="modelMgrCountLabel">0 / 0 显示</span>
+          </div>
+          <div class="model-list" id="modelMgrList"></div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-sm sq-pill" id="resetDefaultModelsBtn">恢复默认预设</button>
+          <button class="btn btn-primary sq-pill" id="doneModelMgrBtn">完成</button>
+        </div>
+      </div>
+
+      <!-- TAB 3: CUSTOM PROMPTS -->
+      <div class="settings-pane" id="settingsPanePrompts">
+        <div class="sq-card param-group">
+          <div class="param-label-row">
+            <span class="param-label" id="promptFormTitle">添加新提示词</span>
+            <button type="button" class="chip-btn sq-pill" id="cancelEditPromptBtn" style="display:none;padding:3px 10px;font-size:11px;">取消编辑</button>
+          </div>
+          <div class="prompt-mgr-form">
+            <input type="text" id="newPromptNameInput" class="field-input sq-inner" maxlength="40" placeholder="快捷按钮名称（如：日系电影感 / 产品白底）" />
+            <textarea id="newPromptTextInput" class="prompt-mgr-textarea sq-inner" maxlength="32000" placeholder="输入完整提示词内容……"></textarea>
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="button" class="btn btn-primary btn-sm sq-pill" id="savePromptItemBtn">保存提示词</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sq-card param-group">
+          <div class="param-label-row">
+            <span class="param-label">已保存的自定义提示词</span>
+            <span class="param-val" id="promptMgrCountLabel">0 条</span>
+          </div>
+          <div class="model-list" id="promptMgrList"></div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;">
+          <button type="button" class="btn btn-primary sq-pill" id="donePromptMgrBtn">完成</button>
         </div>
       </div>
     </div>
@@ -2639,6 +2893,41 @@
       const LS_ACTIVE_PROFILE = 'prism_img_active_profile_v1';
       const LS_THEME = 'prism_img_theme_v2';
       const LS_MODELS = 'prism_img_models_v1';
+      const LS_ACTIVE_MODEL = 'prism_img_active_model_v1';
+      const LS_PROMPTS = 'prism_img_saved_prompts_v1';
+      const LS_COST_STATS = 'prism_img_cost_stats_v1';
+
+      const RESOLUTION_MATRIX = {
+        '1k': {
+          '1:1': '1024x1024',
+          '3:2': '1536x1024',
+          '2:3': '1024x1536',
+          '16:9': '1536x864',
+          '9:16': '864x1536',
+          '7:4': '1792x1024',
+          '4:7': '1024x1792'
+        },
+        '2k': {
+          '1:1': '1536x1536',
+          '3:2': '2304x1536',
+          '2:3': '1280x1920',
+          '16:9': '2560x1440',
+          '9:16': '1088x1920',
+          '7:4': '2688x1536',
+          '4:7': '1152x2016'
+        },
+        '4k': {
+          '1:1': '2048x2048',
+          '3:2': '3072x2048',
+          '2:3': '1440x2160',
+          '16:9': '3840x2160',
+          '9:16': '1216x2160',
+          '7:4': '3584x2048',
+          '4:7': '1232x2160'
+        }
+      };
+
+      const RES_TIER_LABELS = { '1k': '标准 1K', '2k': '高清 2K', '4k': '超清 4K' };
 
       function safeGetLS(key, fallback) {
         try {
@@ -2675,6 +2964,91 @@
 
       function saveModels() {
         safeSetLS(LS_MODELS, modelRegistry);
+      }
+
+      let savedPrompts = safeGetLS(LS_PROMPTS, []);
+      if (!Array.isArray(savedPrompts)) savedPrompts = [];
+      let editingPromptId = null;
+
+      function savePromptsToLS() {
+        safeSetLS(LS_PROMPTS, savedPrompts);
+      }
+
+      function normalizePricing(raw) {
+        if (!raw || typeof raw !== 'object') {
+          return { mode: 'token', currency: '$', inputPer1M: 0, outputPer1M: 0, perImage: 0, source: 'none' };
+        }
+        return {
+          mode: raw.mode === 'per_image' ? 'per_image' : 'token',
+          currency: raw.currency === '¥' ? '¥' : '$',
+          inputPer1M: Math.max(0, Number(raw.inputPer1M) || 0),
+          outputPer1M: Math.max(0, Number(raw.outputPer1M) || 0),
+          perImage: Math.max(0, Number(raw.perImage) || 0),
+          source: raw.source || 'manual'
+        };
+      }
+
+      // Ensure every model entry has a normalized pricing object
+      modelRegistry.forEach(m => { m.pricing = normalizePricing(m.pricing); });
+
+      let costStats = safeGetLS(LS_COST_STATS, null);
+      if (!costStats || typeof costStats !== 'object') {
+        costStats = { totalUSD: 0, totalCNY: 0, requestCount: 0, lastCost: null };
+      }
+      function saveCostStats() {
+        safeSetLS(LS_COST_STATS, costStats);
+      }
+
+      function formatMoney(amount, currency = '$') {
+        const n = Number(amount) || 0;
+        if (n === 0) return `${currency}0.0000`;
+        if (n < 0.01) return `${currency}${n.toFixed(5)}`;
+        if (n < 1) return `${currency}${n.toFixed(4)}`;
+        return `${currency}${n.toFixed(3)}`;
+      }
+
+      function describeModelPricing(modelObj) {
+        const pr = normalizePricing(modelObj && modelObj.pricing);
+        const hasPrice = pr.mode === 'per_image' ? pr.perImage > 0 : (pr.inputPer1M > 0 || pr.outputPer1M > 0);
+        if (!hasPrice) return '未设置单价';
+        const srcTag = pr.source === 'provider' ? '（自动拉取）' : '';
+        if (pr.mode === 'per_image') {
+          return `按次 ${pr.currency}${pr.perImage}/张${srcTag}`;
+        }
+        return `按 Tokens · 入 ${pr.currency}${pr.inputPer1M} / 出 ${pr.currency}${pr.outputPer1M} (每1M)${srcTag}`;
+      }
+
+      function computeGenerationCost(modelId, usage, imageCount) {
+        const m = modelRegistry.find(x => x.id === modelId);
+        const pr = normalizePricing(m && m.pricing);
+        const count = Math.max(1, Number(imageCount) || 1);
+        if (pr.mode === 'per_image') {
+          if (pr.perImage <= 0) return null;
+          return {
+            amount: pr.perImage * count,
+            currency: pr.currency,
+            mode: 'per_image',
+            detail: `${count} 张 × ${pr.currency}${pr.perImage}`
+          };
+        }
+        if (pr.inputPer1M <= 0 && pr.outputPer1M <= 0) return null;
+        if (!usage || (!usage.input_tokens && !usage.output_tokens && !usage.total_tokens)) {
+          return {
+            amount: 0,
+            currency: pr.currency,
+            mode: 'token',
+            detail: '接口未返回 usage tokens'
+          };
+        }
+        const inTok = Number(usage.input_tokens) || 0;
+        const outTok = Number(usage.output_tokens) || 0;
+        const amt = (inTok / 1e6) * pr.inputPer1M + (outTok / 1e6) * pr.outputPer1M;
+        return {
+          amount: amt,
+          currency: pr.currency,
+          mode: 'token',
+          detail: `入 ${inTok.toLocaleString()} / 出 ${outTok.toLocaleString()} tok`
+        };
       }
 
       function getEnabledModels() {
@@ -2781,10 +3155,15 @@
       if (!profiles.some(p => p.id === activeProfileId)) activeProfileId = profiles[0].id;
 
       const initialEnabled = getEnabledModels();
+      const savedActiveModel = safeGetLS(LS_ACTIVE_MODEL, null);
+      const initialModelId = (typeof savedActiveModel === 'string' && savedActiveModel && initialEnabled.some(m => m.id === savedActiveModel))
+        ? savedActiveModel
+        : (initialEnabled.length ? initialEnabled[0].id : 'gpt-image-2.6-sunburst');
       const state = {
         view: 'studio',
         mode: 'generate',
-        model: initialEnabled.length ? initialEnabled[0].id : 'gpt-image-2.6-sunburst',
+        model: initialModelId,
+        resolutionTier: '1k',
         sizeMode: 'auto',
         customW: 1536,
         customH: 1024,
@@ -2826,7 +3205,8 @@
         lightboxItemId: null,
         lightboxChecker: false,
 
-        editingProfileId: activeProfileId
+        editingProfileId: activeProfileId,
+        exportIncludeKeys: true
       };
 
       /* ============================================================
@@ -2843,11 +3223,13 @@
         galleryCountBadge: $('galleryCountBadge'),
         openSettingsBtn: $('openSettingsBtn'),
         apiStatusDot: $('apiStatusDot'),
-        apiStatusLabel: $('apiStatusLabel'),
         themeToggleBtn: $('themeToggleBtn'),
         themeIconSun: $('themeIconSun'),
         themeIconMoon: $('themeIconMoon'),
-        themeLabelText: $('themeLabelText'),
+        settingsTabsTrack: $('settingsTabsTrack'),
+        settingsPaneApi: $('settingsPaneApi'),
+        settingsPaneModels: $('settingsPaneModels'),
+        settingsPanePrompts: $('settingsPanePrompts'),
 
         modeTrack: $('modeTrack'),
         modeGenBtn: $('modeGenBtn'),
@@ -2862,6 +3244,18 @@
         promptInput: $('promptInput'),
         charCount: $('charCount'),
         promptChips: $('promptChips'),
+        quickSavePromptBtn: $('quickSavePromptBtn'),
+        openPromptMgrBtn: $('openPromptMgrBtn'),
+        resolutionGroup: $('resolutionGroup'),
+        resTierReadout: $('resTierReadout'),
+        donePromptMgrBtn: $('donePromptMgrBtn'),
+        promptFormTitle: $('promptFormTitle'),
+        cancelEditPromptBtn: $('cancelEditPromptBtn'),
+        newPromptNameInput: $('newPromptNameInput'),
+        newPromptTextInput: $('newPromptTextInput'),
+        savePromptItemBtn: $('savePromptItemBtn'),
+        promptMgrCountLabel: $('promptMgrCountLabel'),
+        promptMgrList: $('promptMgrList'),
         togglePayloadBtn: $('togglePayloadBtn'),
         clearPromptBtn: $('clearPromptBtn'),
         cancelGenBtn: $('cancelGenBtn'),
@@ -2887,6 +3281,13 @@
         openModelMgrBtn: $('openModelMgrBtn'),
         modelDropdownBtn: $('modelDropdownBtn'),
         modelDropdownLabel: $('modelDropdownLabel'),
+        editModelPriceShortcutBtn: $('editModelPriceShortcutBtn'),
+        resetCostStatsBtn: $('resetCostStatsBtn'),
+        lastCostVal: $('lastCostVal'),
+        lastCostSub: $('lastCostSub'),
+        totalCostVal: $('totalCostVal'),
+        totalCostSub: $('totalCostSub'),
+        activeModelRateHint: $('activeModelRateHint'),
         sizeGrid: $('sizeGrid'),
         sizeReadout: $('sizeReadout'),
         customSizeBox: $('customSizeBox'),
@@ -2962,8 +3363,6 @@
         dropdownList: $('glassDropdownList'),
         dropdownFooter: $('glassDropdownFooter'),
 
-        modelMgrModal: $('modelMgrModal'),
-        closeModelMgrBtn: $('closeModelMgrBtn'),
         doneModelMgrBtn: $('doneModelMgrBtn'),
         fetchModelsBtn: $('fetchModelsBtn'),
         newModelIdInput: $('newModelIdInput'),
@@ -2987,6 +3386,9 @@
         resolvedUrlPreview: $('resolvedUrlPreview'),
         testConnBtn: $('testConnBtn'),
         testResultBox: $('testResultBox'),
+        exportIncludeKeysSwitch: $('exportIncludeKeysSwitch'),
+        exportConfigBtn: $('exportConfigBtn'),
+        importConfigInput: $('importConfigInput'),
 
         lightboxModal: $('lightboxModal'),
         lightboxMedia: $('lightboxMedia'),
@@ -3201,7 +3603,10 @@
       }
 
       function getEffectiveSize() {
-        return state.sizeMode === 'custom' ? `${state.customW}x${state.customH}` : state.sizeMode;
+        if (state.sizeMode === 'custom') return `${state.customW}x${state.customH}`;
+        if (state.sizeMode === 'auto') return 'auto';
+        const tierMap = RESOLUTION_MATRIX[state.resolutionTier] || RESOLUTION_MATRIX['1k'];
+        return tierMap[state.sizeMode] || state.sizeMode;
       }
 
       function validateCustomSize(w, h) {
@@ -3257,12 +3662,205 @@
       /* ============================================================
          6. MODEL MANAGER MODAL LOGIC
       ============================================================ */
+      function renderSavedPromptChips() {
+        els.promptChips.innerHTML = '';
+        if (savedPrompts.length === 0) {
+          const hint = document.createElement('span');
+          hint.className = 'prompt-empty-hint';
+          hint.textContent = '暂无常用提示词，点击右侧「存为常用」或「管理提示词」添加';
+          els.promptChips.appendChild(hint);
+          return;
+        }
+        savedPrompts.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'prompt-chip-saved sq-pill';
+          btn.title = item.text;
+          const span = document.createElement('span');
+          span.textContent = item.name;
+          btn.appendChild(span);
+          btn.addEventListener('click', () => {
+            els.promptInput.value = item.text;
+            els.charCount.textContent = `${els.promptInput.value.length.toLocaleString()} / 32,000`;
+            updatePayloadPreview();
+            els.promptInput.focus();
+            showToast(`已导入提示词「${item.name}」`);
+          });
+          els.promptChips.appendChild(btn);
+        });
+      }
+
+      function resetPromptForm() {
+        editingPromptId = null;
+        els.promptFormTitle.textContent = '添加新提示词';
+        els.savePromptItemBtn.textContent = '保存提示词';
+        els.cancelEditPromptBtn.style.display = 'none';
+        els.newPromptNameInput.value = '';
+        els.newPromptTextInput.value = '';
+      }
+
+      function renderPromptManagerList() {
+        els.promptMgrCountLabel.textContent = `${savedPrompts.length} 条`;
+        els.promptMgrList.innerHTML = '';
+        if (savedPrompts.length === 0) {
+          const empty = document.createElement('div');
+          empty.style.cssText = 'padding:16px;text-align:center;font-size:12px;color:var(--text-tertiary);';
+          empty.textContent = '还没有保存任何自定义提示词，在上方填写名称和内容即可添加。';
+          els.promptMgrList.appendChild(empty);
+          return;
+        }
+        savedPrompts.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'model-row sq-inner';
+
+          const info = document.createElement('div');
+          info.className = 'model-row-info';
+          info.innerHTML = `
+            <div class="model-row-id" style="font-family:var(--font-sans);"><span>${escapeHtml(item.name)}</span></div>
+            <div class="model-row-note" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(item.text)}</div>
+          `;
+
+          const actions = document.createElement('div');
+          actions.className = 'model-row-actions';
+
+          const useBtn = document.createElement('button');
+          useBtn.type = 'button';
+          useBtn.className = 'btn btn-sm sq-pill';
+          useBtn.textContent = '填入';
+          useBtn.addEventListener('click', () => {
+            els.promptInput.value = item.text;
+            els.charCount.textContent = `${els.promptInput.value.length.toLocaleString()} / 32,000`;
+            updatePayloadPreview();
+            closePromptManagerModal();
+            showToast(`已导入提示词「${item.name}」`);
+          });
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'btn btn-sm sq-pill';
+          editBtn.textContent = '编辑';
+          editBtn.addEventListener('click', () => {
+            editingPromptId = item.id;
+            els.promptFormTitle.textContent = `编辑提示词「${item.name}」`;
+            els.savePromptItemBtn.textContent = '更新提示词';
+            els.cancelEditPromptBtn.style.display = 'inline-flex';
+            els.newPromptNameInput.value = item.name;
+            els.newPromptTextInput.value = item.text;
+            els.newPromptNameInput.focus();
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'icon-btn sq-pill';
+          delBtn.style.width = '30px';
+          delBtn.style.height = '30px';
+          delBtn.title = '删除此提示词';
+          delBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
+          delBtn.addEventListener('click', () => {
+            savedPrompts = savedPrompts.filter(p => p.id !== item.id);
+            if (editingPromptId === item.id) resetPromptForm();
+            savePromptsToLS();
+            renderPromptManagerList();
+            renderSavedPromptChips();
+            showToast(`已删除提示词「${item.name}」`);
+          });
+
+          actions.appendChild(useBtn);
+          actions.appendChild(editBtn);
+          actions.appendChild(delBtn);
+          row.appendChild(info);
+          row.appendChild(actions);
+          els.promptMgrList.appendChild(row);
+        });
+      }
+
+      function switchSettingsTab(tabName, animate = true) {
+        els.settingsTabsTrack.querySelectorAll('.settings-tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.stab === tabName);
+        });
+        els.settingsPaneApi.classList.toggle('active', tabName === 'api');
+        els.settingsPaneModels.classList.toggle('active', tabName === 'models');
+        els.settingsPanePrompts.classList.toggle('active', tabName === 'prompts');
+        if (tabName === 'models') renderModelManagerList();
+        if (tabName === 'prompts') renderPromptManagerList();
+        if (tabName === 'api') loadEditingProfileToForm();
+        requestAnimationFrame(() => {
+          syncGlidePill(els.settingsTabsTrack, animate);
+          refreshAllSquircles();
+        });
+      }
+
+      function openPromptManagerModal(prefillText = '') {
+        resetPromptForm();
+        openSettingsModal('prompts');
+        if (prefillText) {
+          els.newPromptTextInput.value = prefillText;
+          els.newPromptNameInput.value = prefillText.slice(0, 10) + (prefillText.length > 10 ? '…' : '');
+          requestAnimationFrame(() => els.newPromptNameInput.select());
+        }
+      }
+
+      function closePromptManagerModal() {
+        closeSettingsModal();
+        resetPromptForm();
+      }
+
+      function savePromptItem() {
+        const name = els.newPromptNameInput.value.trim();
+        const text = els.newPromptTextInput.value.trim();
+        if (!name) { showToast('请填写快捷按钮名称', 'error'); els.newPromptNameInput.focus(); return; }
+        if (!text) { showToast('请填写提示词内容', 'error'); els.newPromptTextInput.focus(); return; }
+        if (editingPromptId) {
+          const target = savedPrompts.find(p => p.id === editingPromptId);
+          if (target) { target.name = name; target.text = text; }
+          showToast(`已更新提示词「${name}」`);
+        } else {
+          savedPrompts.unshift({ id: 'pmt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name, text });
+          showToast(`已保存常用提示词「${name}」`);
+        }
+        savePromptsToLS();
+        resetPromptForm();
+        renderPromptManagerList();
+        renderSavedPromptChips();
+      }
+
+      function setActiveModel(modelId) {
+        state.model = modelId;
+        safeSetLS(LS_ACTIVE_MODEL, modelId);
+      }
+
       function ensureValidSelectedModel() {
         const enabled = getEnabledModels();
         if (enabled.length === 0) return;
         if (!enabled.some(m => m.id === state.model)) {
-          state.model = enabled[0].id;
+          setActiveModel(enabled[0].id);
         }
+      }
+
+      let openPriceEditorModelId = null;
+
+      function renderCostSummaryUI() {
+        const activeM = modelRegistry.find(m => m.id === state.model);
+        els.activeModelRateHint.textContent = `当前计费：${describeModelPricing(activeM)}`;
+
+        if (costStats.lastCost && typeof costStats.lastCost.amount === 'number') {
+          els.lastCostVal.textContent = formatMoney(costStats.lastCost.amount, costStats.lastCost.currency || '$');
+          els.lastCostSub.textContent = costStats.lastCost.detail || '最近一次生成';
+        } else {
+          els.lastCostVal.textContent = '—';
+          els.lastCostSub.textContent = '尚无计费记录';
+        }
+
+        const hasUSD = costStats.totalUSD > 0;
+        const hasCNY = costStats.totalCNY > 0;
+        if (hasUSD && hasCNY) {
+          els.totalCostVal.textContent = `${formatMoney(costStats.totalUSD, '$')} + ${formatMoney(costStats.totalCNY, '¥')}`;
+        } else if (hasCNY) {
+          els.totalCostVal.textContent = formatMoney(costStats.totalCNY, '¥');
+        } else {
+          els.totalCostVal.textContent = formatMoney(costStats.totalUSD, '$');
+        }
+        els.totalCostSub.textContent = `共 ${costStats.requestCount || 0} 次调用`;
       }
 
       function renderModelManagerList() {
@@ -3271,8 +3869,14 @@
         els.modelMgrList.innerHTML = '';
 
         modelRegistry.forEach(item => {
-          const row = document.createElement('div');
-          row.className = 'model-row sq-inner' + (item.enabled ? '' : ' hidden-model');
+          item.pricing = normalizePricing(item.pricing);
+          const pr = item.pricing;
+
+          const wrap = document.createElement('div');
+          wrap.className = 'model-row-wrap sq-inner' + (item.enabled ? '' : ' hidden-model');
+
+          const top = document.createElement('div');
+          top.className = 'model-row-top';
 
           const info = document.createElement('div');
           info.className = 'model-row-info';
@@ -3281,11 +3885,22 @@
               <span>${escapeHtml(item.id)}</span>
               <span class="model-tag sq-pill">${item.custom ? '自定义' : escapeHtml(item.group || '预设')}</span>
             </div>
-            ${item.note ? `<div class="model-row-note">${escapeHtml(item.note)}</div>` : ''}
+            <div class="model-row-note">${escapeHtml(item.note ? item.note + ' · ' : '')}${escapeHtml(describeModelPricing(item))}</div>
           `;
 
           const actions = document.createElement('div');
           actions.className = 'model-row-actions';
+
+          const priceBtn = document.createElement('button');
+          priceBtn.type = 'button';
+          priceBtn.className = 'btn btn-sm sq-pill';
+          priceBtn.style.padding = '4px 10px';
+          priceBtn.style.fontSize = '11px';
+          priceBtn.textContent = openPriceEditorModelId === item.id ? '收起计费' : '计费';
+          priceBtn.addEventListener('click', () => {
+            openPriceEditorModelId = openPriceEditorModelId === item.id ? null : item.id;
+            renderModelManagerList();
+          });
 
           const sw = document.createElement('button');
           sw.type = 'button';
@@ -3314,6 +3929,7 @@
               return;
             }
             modelRegistry = modelRegistry.filter(m => m.id !== item.id);
+            if (openPriceEditorModelId === item.id) openPriceEditorModelId = null;
             saveModels();
             ensureValidSelectedModel();
             renderModelManagerList();
@@ -3321,22 +3937,82 @@
             showToast(`已移除模型 ${item.id}`);
           });
 
+          actions.appendChild(priceBtn);
           actions.appendChild(sw);
           actions.appendChild(del);
-          row.appendChild(info);
-          row.appendChild(actions);
-          els.modelMgrList.appendChild(row);
+          top.appendChild(info);
+          top.appendChild(actions);
+          wrap.appendChild(top);
+
+          // Inline Pricing Editor
+          if (openPriceEditorModelId === item.id) {
+            const ed = document.createElement('div');
+            ed.className = 'model-price-editor open';
+
+            const row1 = document.createElement('div');
+            row1.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;';
+            row1.innerHTML = `
+              <div style="display:flex;gap:5px;">
+                <button type="button" class="chip-btn sq-pill ${pr.mode === 'token' ? 'active-mode' : ''}" data-pmode="token" style="${pr.mode === 'token' ? 'background:var(--accent-solid);color:var(--accent-solid-text);border-color:transparent;' : ''}">按 Tokens 计费</button>
+                <button type="button" class="chip-btn sq-pill ${pr.mode === 'per_image' ? 'active-mode' : ''}" data-pmode="per_image" style="${pr.mode === 'per_image' ? 'background:var(--accent-solid);color:var(--accent-solid-text);border-color:transparent;' : ''}">按次（每张）计费</button>
+              </div>
+              <div style="display:flex;gap:5px;">
+                <button type="button" class="chip-btn sq-pill" data-pcurr="$" style="${pr.currency === '$' ? 'background:var(--accent-solid);color:var(--accent-solid-text);border-color:transparent;' : ''}">$ USD</button>
+                <button type="button" class="chip-btn sq-pill" data-pcurr="¥" style="${pr.currency === '¥' ? 'background:var(--accent-solid);color:var(--accent-solid-text);border-color:transparent;' : ''}">¥ CNY</button>
+              </div>
+            `;
+            row1.addEventListener('click', (e) => {
+              const mb = e.target.closest('[data-pmode]');
+              if (mb) { item.pricing.mode = mb.dataset.pmode; item.pricing.source = 'manual'; saveModels(); renderModelManagerList(); renderCostSummaryUI(); return; }
+              const cb = e.target.closest('[data-pcurr]');
+              if (cb) { item.pricing.currency = cb.dataset.pcurr; item.pricing.source = 'manual'; saveModels(); renderModelManagerList(); renderCostSummaryUI(); }
+            });
+            ed.appendChild(row1);
+
+            const fields = document.createElement('div');
+            fields.className = 'price-edit-grid';
+            if (pr.mode === 'per_image') {
+              fields.style.gridTemplateColumns = '1fr';
+              fields.innerHTML = `
+                <div>
+                  <label style="display:block;font-size:11px;color:var(--text-secondary);margin-bottom:4px;">单张价格 (${escapeHtml(pr.currency)} / 次)</label>
+                  <input type="number" step="0.001" min="0" class="field-input sq-inner" data-pfield="perImage" value="${pr.perImage}" placeholder="例如 0.04" />
+                </div>
+              `;
+            } else {
+              fields.innerHTML = `
+                <div>
+                  <label style="display:block;font-size:11px;color:var(--text-secondary);margin-bottom:4px;">输入价格 (${escapeHtml(pr.currency)} / 1M tokens)</label>
+                  <input type="number" step="0.01" min="0" class="field-input sq-inner" data-pfield="inputPer1M" value="${pr.inputPer1M}" placeholder="例如 5" />
+                </div>
+                <div>
+                  <label style="display:block;font-size:11px;color:var(--text-secondary);margin-bottom:4px;">输出价格 (${escapeHtml(pr.currency)} / 1M tokens)</label>
+                  <input type="number" step="0.01" min="0" class="field-input sq-inner" data-pfield="outputPer1M" value="${pr.outputPer1M}" placeholder="例如 30" />
+                </div>
+              `;
+            }
+            fields.addEventListener('input', (e) => {
+              const key = e.target.dataset.pfield;
+              if (!key) return;
+              item.pricing[key] = Math.max(0, parseFloat(e.target.value) || 0);
+              item.pricing.source = 'manual';
+              saveModels();
+              renderCostSummaryUI();
+            });
+            ed.appendChild(fields);
+            wrap.appendChild(ed);
+          }
+
+          els.modelMgrList.appendChild(wrap);
         });
       }
 
       function openModelManagerModal() {
-        renderModelManagerList();
-        els.modelMgrModal.classList.add('open');
-        requestAnimationFrame(refreshAllSquircles);
+        openSettingsModal('models');
       }
 
       function closeModelManagerModal() {
-        els.modelMgrModal.classList.remove('open');
+        closeSettingsModal();
       }
 
       function addCustomModel() {
@@ -3351,7 +4027,7 @@
         if (existing) {
           existing.enabled = true;
           if (note) existing.note = note;
-          state.model = existing.id;
+          setActiveModel(existing.id);
           showToast(`模型 ${id} 已存在，已为你启用并选中`);
         } else {
           modelRegistry.unshift({
@@ -3361,7 +4037,7 @@
             enabled: true,
             custom: true
           });
-          state.model = id;
+          setActiveModel(id);
           showToast(`已添加并选中模型 ${id}`);
         }
         els.newModelIdInput.value = '';
@@ -3371,38 +4047,113 @@
         syncAllControls(false);
       }
 
+      function extractPricingFromModelObj(obj) {
+        if (!obj || typeof obj !== 'object') return null;
+        // Format A: OpenRouter / LiteLLM / standard pricing object
+        if (obj.pricing && typeof obj.pricing === 'object') {
+          const pr = obj.pricing;
+          const perImg = Number(pr.image || pr.per_image || 0);
+          if (perImg > 0) {
+            return { mode: 'per_image', currency: '$', inputPer1M: 0, outputPer1M: 0, perImage: perImg, source: 'provider' };
+          }
+          const inTok = Number(pr.prompt ?? pr.input ?? 0);
+          const outTok = Number(pr.completion ?? pr.output ?? 0);
+          if (inTok > 0 || outTok > 0) {
+            // If value is tiny (< 0.01), it's per-token -> multiply by 1e6
+            const scale = (inTok < 0.01 && outTok < 0.01) ? 1e6 : 1;
+            return {
+              mode: 'token',
+              currency: '$',
+              inputPer1M: Number((inTok * scale).toFixed(4)),
+              outputPer1M: Number((outTok * scale).toFixed(4)),
+              perImage: 0,
+              source: 'provider'
+            };
+          }
+        }
+        // Format B: OneAPI / NewAPI /api/pricing row
+        if (typeof obj.quota_type === 'number') {
+          if (obj.quota_type === 1 && Number(obj.model_price) > 0) {
+            return { mode: 'per_image', currency: '$', inputPer1M: 0, outputPer1M: 0, perImage: Number(obj.model_price), source: 'provider' };
+          }
+          if (obj.quota_type === 0 && Number(obj.model_ratio) > 0) {
+            const in1M = Number((Number(obj.model_ratio) * 2).toFixed(4)); // OneAPI ratio 1 = $0.002/1K = $2/1M
+            const compRatio = Number(obj.completion_ratio) || 1;
+            const out1M = Number((in1M * compRatio).toFixed(4));
+            return { mode: 'token', currency: '$', inputPer1M: in1M, outputPer1M: out1M, perImage: 0, source: 'provider' };
+          }
+        }
+        return null;
+      }
+
       async function fetchRemoteImageModels() {
         const p = getActiveProfile();
         if (!p.apiKey || !p.apiKey.trim()) {
-          showToast('请先在 API 设置中填写 API Key', 'error');
+          showToast('请先在「API 与配置备份」中填写 API Key', 'error');
           return;
         }
         const baseUrl = normalizeBaseUrl(p.baseUrl);
         els.fetchModelsBtn.disabled = true;
         els.fetchModelsBtn.textContent = '拉取中…';
         try {
-          const res = await fetch(`${baseUrl}/models`, {
-            headers: { 'Authorization': `Bearer ${p.apiKey.trim()}` }
-          });
+          const headers = { 'Authorization': `Bearer ${p.apiKey.trim()}` };
+          const res = await fetch(`${baseUrl}/models`, { headers });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
-          const list = Array.isArray(data.data) ? data.data.map(m => m.id).filter(Boolean) : [];
-          const imgModels = list.filter(id => /image|dall-e|flux|midjourney|ideogram|sd|recraft/i.test(id));
+          const rawList = Array.isArray(data.data) ? data.data : [];
+
+          // Best-effort fetch of relay /api/pricing (OneAPI / NewAPI standard endpoint)
+          const pricingMap = new Map();
+          rawList.forEach(m => {
+            if (!m || !m.id) return;
+            const pr = extractPricingFromModelObj(m);
+            if (pr) pricingMap.set(m.id, pr);
+          });
+          try {
+            const origin = new URL(baseUrl).origin;
+            const prRes = await fetch(`${origin}/api/pricing`, { headers });
+            if (prRes.ok) {
+              const prJson = await prRes.json();
+              const rows = Array.isArray(prJson.data) ? prJson.data : (Array.isArray(prJson) ? prJson : []);
+              rows.forEach(r => {
+                const mid = r && (r.model_name || r.id || r.model);
+                if (!mid) return;
+                const pr = extractPricingFromModelObj(r);
+                if (pr) pricingMap.set(mid, pr);
+              });
+            }
+          } catch (e) { /* provider does not expose /api/pricing; user can set manually */ }
+
+          const imgModels = rawList.filter(m => m && m.id && /image|dall-e|flux|midjourney|ideogram|sd|recraft/i.test(m.id));
           if (!imgModels.length) {
-            showToast(`接口返回 ${list.length} 个模型，未检测到常见图像模型关键词`);
+            showToast(`接口返回 ${rawList.length} 个模型，未检测到常见图像模型关键词`);
             return;
           }
           let added = 0;
-          imgModels.forEach(id => {
-            if (!modelRegistry.some(m => m.id === id)) {
-              modelRegistry.unshift({ id, note: '从接口拉取', group: '自定义模型', enabled: true, custom: true });
+          let priced = 0;
+          imgModels.forEach(m => {
+            const foundPricing = pricingMap.get(m.id) || null;
+            const existing = modelRegistry.find(x => x.id === m.id);
+            if (existing) {
+              if (foundPricing) { existing.pricing = foundPricing; priced++; }
+            } else {
+              modelRegistry.unshift({
+                id: m.id,
+                note: '从接口拉取',
+                group: '自定义模型',
+                enabled: true,
+                custom: true,
+                pricing: foundPricing || normalizePricing(null)
+              });
               added++;
+              if (foundPricing) priced++;
             }
           });
           saveModels();
           renderModelManagerList();
           syncAllControls(false);
-          showToast(added > 0 ? `已从接口导入 ${added} 个新图像模型` : `检测到 ${imgModels.length} 个图像模型（均已在列表中）`);
+          const priceMsg = priced > 0 ? `，自动同步 ${priced} 个模型价格` : '（未返回价格字段，可点「计费」手动设置）';
+          showToast(added > 0 ? `已导入 ${added} 个新图像模型${priceMsg}` : `检测到 ${imgModels.length} 个图像模型${priceMsg}`);
         } catch (err) {
           showToast(`拉取失败：${err.message || '请检查接口地址与跨域策略'}`, 'error');
         } finally {
@@ -3480,14 +4231,8 @@
         const p = getActiveProfile();
         const hasKey = Boolean(p.apiKey && p.apiKey.trim());
         const hasUrl = Boolean(p.baseUrl && p.baseUrl.trim());
-        els.apiStatusDot.className = 'status-dot ' + (hasKey && hasUrl ? 'ready' : 'missing');
-        if (hasKey && hasUrl) {
-          let host = p.baseUrl;
-          try { host = new URL(normalizeBaseUrl(p.baseUrl)).host; } catch (e) { /* keep raw */ }
-          els.apiStatusLabel.textContent = `${p.name} · ${host}`;
-        } else {
-          els.apiStatusLabel.textContent = '配置 API / 中转站';
-        }
+        const cls = 'status-dot ' + (hasKey && hasUrl ? 'ready' : 'missing');
+        document.querySelectorAll('[data-api-dot]').forEach(dot => { dot.className = cls; });
       }
 
       function updateStageRatioBox() {
@@ -3540,6 +4285,17 @@
         els.modelDropdownLabel.textContent = modelEntry && modelEntry.note
           ? `${modelEntry.id} · ${modelEntry.note}`
           : state.model;
+
+        els.resolutionGroup.querySelectorAll('.seg-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.val === state.resolutionTier);
+        });
+        els.resTierReadout.textContent = RES_TIER_LABELS[state.resolutionTier] || '标准 1K';
+
+        const tierMap = RESOLUTION_MATRIX[state.resolutionTier] || RESOLUTION_MATRIX['1k'];
+        els.sizeGrid.querySelectorAll('[data-dim-for]').forEach(el => {
+          const key = el.dataset.dimFor;
+          if (tierMap[key]) el.textContent = tierMap[key].replace('x', '×');
+        });
 
         els.sizeGrid.querySelectorAll('.size-option').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.size === state.sizeMode);
@@ -3622,6 +4378,7 @@
         els.stageSummaryPill.textContent = `${state.model} · ${getEffectiveSize()} · ${state.outputFormat.toUpperCase()}`;
         updateStageRatioBox();
         updatePayloadPreview();
+        renderCostSummaryUI();
         syncAllGlides(animateGlide);
       }
 
@@ -3766,6 +4523,18 @@
       }
 
       async function saveGeneratedItems(rawItems, responseMeta, requestSnapshot) {
+        const computedCost = computeGenerationCost(requestSnapshot.model, responseMeta.usage, rawItems.length);
+        costStats.requestCount = (costStats.requestCount || 0) + 1;
+        if (computedCost) {
+          costStats.lastCost = computedCost;
+          if (computedCost.currency === '¥') costStats.totalCNY = (costStats.totalCNY || 0) + computedCost.amount;
+          else costStats.totalUSD = (costStats.totalUSD || 0) + computedCost.amount;
+        } else {
+          costStats.lastCost = { amount: 0, currency: '$', mode: 'none', detail: '未设置该模型单价' };
+        }
+        saveCostStats();
+        renderCostSummaryUI();
+
         const saved = [];
         for (let i = 0; i < rawItems.length; i++) {
           const entry = rawItems[i];
@@ -3786,6 +4555,7 @@
             background: responseMeta.background || requestSnapshot.background,
             usage: responseMeta.usage || null,
             svgUsage: responseMeta.svg_usage || null,
+            cost: computedCost || null,
             params: requestSnapshot
           };
           await dbPut(record);
@@ -3832,6 +4602,7 @@
           prompt,
           mode: state.mode,
           model: state.model,
+          resolutionTier: state.resolutionTier,
           sizeMode: state.sizeMode,
           customW: state.customW,
           customH: state.customH,
@@ -3993,7 +4764,7 @@
       }
 
       function renderGallery() {
-        els.galleryCountBadge.textContent = String(state.gallery.length);
+        document.querySelectorAll('[data-gallery-badge]').forEach(el => { el.textContent = String(state.gallery.length); });
         els.storageStatLabel.textContent = `共 ${state.gallery.length} 张`;
         els.galleryModelFilterLabel.textContent = state.galleryModelFilter === 'all' ? '全部模型' : state.galleryModelFilter;
         els.galleryFormatFilterLabel.textContent = LABEL_MAPS.galleryFormat[state.galleryFormatFilter] || '全部格式';
@@ -4135,8 +4906,9 @@
         const p = item.params || {};
         els.promptInput.value = item.prompt || '';
         els.charCount.textContent = `${els.promptInput.value.length.toLocaleString()} / 32,000`;
-        if (p.model || item.model) state.model = p.model || item.model;
+        if (p.model || item.model) setActiveModel(p.model || item.model);
         if (p.mode) state.mode = p.mode;
+        if (p.resolutionTier && RESOLUTION_MATRIX[p.resolutionTier]) state.resolutionTier = p.resolutionTier;
         if (p.sizeMode) state.sizeMode = p.sizeMode;
         if (p.customW) { state.customW = p.customW; els.customW.value = p.customW; }
         if (p.customH) { state.customH = p.customH; els.customH.value = p.customH; }
@@ -4219,6 +4991,9 @@
           kvList.push(['输入 Tokens', String(item.usage.input_tokens ?? '-')]);
           kvList.push(['输出 Tokens', String(item.usage.output_tokens ?? '-')]);
         }
+        if (item.cost && typeof item.cost.amount === 'number' && item.cost.amount > 0) {
+          kvList.push(['本次费用', formatMoney(item.cost.amount, item.cost.currency || '$')]);
+        }
         els.lbMetaGrid.innerHTML = kvList.map(([k, v]) => `
           <div class="meta-kv sq-inner">
             <div class="meta-k">${escapeHtml(k)}</div>
@@ -4268,12 +5043,11 @@
         els.resolvedUrlPreview.textContent = `实际请求地址：${getEndpointUrl('generate', els.baseUrlInput.value)}`;
       }
 
-      function openSettingsModal() {
+      function openSettingsModal(initialTab = 'api') {
         closeGlassDropdown();
         state.editingProfileId = activeProfileId;
-        loadEditingProfileToForm();
         els.settingsModal.classList.add('open');
-        requestAnimationFrame(refreshAllSquircles);
+        switchSettingsTab(initialTab, false);
       }
       function closeSettingsModal() {
         els.settingsModal.classList.remove('open');
@@ -4317,14 +5091,203 @@
       }
 
       /* ============================================================
+         12.5 CONFIG EXPORT & IMPORT (Portable .config.json)
+      ============================================================ */
+      function buildExportConfigObject() {
+        // Sync any unsaved edits in the currently open Settings modal form first
+        if (els.settingsModal.classList.contains('open')) {
+          const cur = profiles.find(x => x.id === state.editingProfileId);
+          if (cur) {
+            cur.name = els.profileNameInput.value.trim() || cur.name || '未命名配置';
+            cur.baseUrl = els.baseUrlInput.value.trim() || cur.baseUrl || 'https://api.openai.com/v1';
+            cur.apiKey = els.apiKeyInput.value.trim();
+          }
+        }
+        const exportedProfiles = profiles.map(p => ({
+          id: p.id,
+          name: p.name,
+          baseUrl: p.baseUrl,
+          apiKey: state.exportIncludeKeys ? (p.apiKey || '') : ''
+        }));
+
+        return {
+          app: 'prism-image-studio',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          theme: document.documentElement.getAttribute('data-theme') || 'light',
+          activeProfileId,
+          profiles: exportedProfiles,
+          activeModel: state.model,
+          models: modelRegistry,
+          savedPrompts,
+          settings: {
+            mode: state.mode,
+            resolutionTier: state.resolutionTier,
+            sizeMode: state.sizeMode,
+            customW: state.customW,
+            customH: state.customH,
+            quality: state.quality,
+            outputFormat: state.outputFormat,
+            outputCompression: state.outputCompression,
+            frameCount: state.frameCount,
+            frameDurationMs: state.frameDurationMs,
+            svgModel: state.svgModel,
+            svgEffort: state.svgEffort,
+            background: state.background,
+            complexity: state.complexity,
+            inputFidelity: state.inputFidelity,
+            n: state.n,
+            moderation: state.moderation,
+            stream: state.stream,
+            partialImages: state.partialImages,
+            safetyIdentifier: state.safetyIdentifier,
+            userParam: state.userParam,
+            legacyStyle: state.legacyStyle,
+            legacyRespFormat: state.legacyRespFormat,
+            legacyQuality: state.legacyQuality
+          }
+        };
+      }
+
+      function exportConfigFile() {
+        try {
+          const cfg = buildExportConfigObject();
+          const jsonText = JSON.stringify(cfg, null, 2);
+          const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const stamp = new Date().toISOString().slice(0, 10);
+          downloadDataUrl(url, `prism-image-studio-${stamp}.config.json`);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast(state.exportIncludeKeys ? '已导出完整配置文件（含 API Key）' : '已导出配置文件（已脱敏，不含 API Key）');
+        } catch (err) {
+          showToast(`导出失败：${err.message || '未知错误'}`, 'error');
+        }
+      }
+
+      function importConfigFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(String(ev.target.result || ''));
+            if (!parsed || typeof parsed !== 'object') {
+              throw new Error('配置文件格式无效');
+            }
+            if (!Array.isArray(parsed.profiles) && !Array.isArray(parsed.models) && !parsed.settings) {
+              throw new Error('未识别到 Prism Image Studio 配置字段');
+            }
+
+            if (Array.isArray(parsed.profiles) && parsed.profiles.length > 0) {
+              profiles = parsed.profiles
+                .filter(p => p && typeof p === 'object')
+                .map((p, idx) => ({
+                  id: String(p.id || ('prof_' + Date.now() + '_' + idx)),
+                  name: String(p.name || '导入的配置'),
+                  baseUrl: String(p.baseUrl || 'https://api.openai.com/v1'),
+                  apiKey: String(p.apiKey || '')
+                }));
+              if (profiles.length === 0) profiles = JSON.parse(JSON.stringify(DEFAULT_PROFILES));
+              activeProfileId = (parsed.activeProfileId && profiles.some(p => p.id === parsed.activeProfileId))
+                ? parsed.activeProfileId
+                : profiles[0].id;
+              state.editingProfileId = activeProfileId;
+              safeSetLS(LS_PROFILES, profiles);
+              safeSetLS(LS_ACTIVE_PROFILE, activeProfileId);
+            }
+
+            if (Array.isArray(parsed.models) && parsed.models.length > 0) {
+              modelRegistry = parsed.models
+                .filter(m => m && typeof m.id === 'string' && m.id.trim())
+                .map(m => ({
+                  id: m.id.trim(),
+                  note: String(m.note || ''),
+                  group: String(m.group || (m.custom ? '自定义模型' : '预设')),
+                  enabled: m.enabled !== false,
+                  custom: Boolean(m.custom),
+                  pricing: normalizePricing(m.pricing)
+                }));
+              if (modelRegistry.length === 0) modelRegistry = JSON.parse(JSON.stringify(DEFAULT_MODELS));
+              saveModels();
+            }
+
+            if (typeof parsed.activeModel === 'string' && parsed.activeModel.trim()) {
+              setActiveModel(parsed.activeModel.trim());
+            }
+            ensureValidSelectedModel();
+
+            if (Array.isArray(parsed.savedPrompts)) {
+              savedPrompts = parsed.savedPrompts
+                .filter(p => p && typeof p.name === 'string' && typeof p.text === 'string')
+                .map((p, idx) => ({
+                  id: String(p.id || ('pmt_' + Date.now() + '_' + idx)),
+                  name: p.name.trim(),
+                  text: p.text
+                }));
+              savePromptsToLS();
+            }
+
+            if (parsed.settings && typeof parsed.settings === 'object') {
+              const st = parsed.settings;
+              if (st.mode === 'generate' || st.mode === 'edit') state.mode = st.mode;
+              if (st.resolutionTier && RESOLUTION_MATRIX[st.resolutionTier]) state.resolutionTier = st.resolutionTier;
+              if (typeof st.sizeMode === 'string') state.sizeMode = st.sizeMode;
+              if (Number.isFinite(Number(st.customW))) { state.customW = Number(st.customW); els.customW.value = state.customW; }
+              if (Number.isFinite(Number(st.customH))) { state.customH = Number(st.customH); els.customH.value = state.customH; }
+              if (typeof st.quality === 'string') state.quality = st.quality;
+              if (typeof st.outputFormat === 'string') state.outputFormat = st.outputFormat;
+              if (Number.isFinite(Number(st.outputCompression))) {
+                state.outputCompression = Number(st.outputCompression);
+                els.compressionRange.value = state.outputCompression;
+              }
+              if (Number.isFinite(Number(st.frameCount))) {
+                state.frameCount = Number(st.frameCount);
+                els.gifFrameCount.value = state.frameCount;
+              }
+              if (Number.isFinite(Number(st.frameDurationMs))) {
+                state.frameDurationMs = Number(st.frameDurationMs);
+                els.gifFrameDuration.value = state.frameDurationMs;
+              }
+              if (typeof st.svgModel === 'string') { state.svgModel = st.svgModel; els.svgModelInput.value = st.svgModel; }
+              if (typeof st.svgEffort === 'string') state.svgEffort = st.svgEffort;
+              if (typeof st.background === 'string') state.background = st.background;
+              if (typeof st.complexity === 'string') state.complexity = st.complexity;
+              if (typeof st.inputFidelity === 'string') state.inputFidelity = st.inputFidelity;
+              if (Number.isFinite(Number(st.n))) state.n = Math.min(10, Math.max(1, Number(st.n)));
+              if (typeof st.moderation === 'string') state.moderation = st.moderation;
+              if (typeof st.stream === 'boolean') state.stream = st.stream;
+              if (Number.isFinite(Number(st.partialImages))) state.partialImages = Number(st.partialImages);
+              if (typeof st.safetyIdentifier === 'string') { state.safetyIdentifier = st.safetyIdentifier; els.safetyIdInput.value = st.safetyIdentifier; }
+              if (typeof st.userParam === 'string') { state.userParam = st.userParam; els.userParamInput.value = st.userParam; }
+              if (typeof st.legacyStyle === 'string') state.legacyStyle = st.legacyStyle;
+              if (typeof st.legacyRespFormat === 'string') state.legacyRespFormat = st.legacyRespFormat;
+              if (typeof st.legacyQuality === 'string') state.legacyQuality = st.legacyQuality;
+            }
+
+            if (parsed.theme === 'dark' || parsed.theme === 'light') {
+              applyTheme(parsed.theme);
+            }
+
+            loadEditingProfileToForm();
+            updateApiStatusUI();
+            renderSavedPromptChips();
+            syncAllControls(false);
+            showToast(`导入成功：${profiles.length} 个接口配置、${modelRegistry.length} 个模型、${savedPrompts.length} 条常用提示词`);
+          } catch (err) {
+            showToast(`导入失败：${err.message || '请确认选择了有效的 .config.json 文件'}`, 'error');
+          }
+        };
+        reader.onerror = () => showToast('读取配置文件失败', 'error');
+        reader.readAsText(file, 'utf-8');
+      }
+
+      /* ============================================================
          13. THEME SWITCHING (DEFAULT LIGHT)
       ============================================================ */
       function applyTheme(theme) {
         const t = theme === 'dark' ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', t);
-        els.themeIconSun.style.display = t === 'light' ? 'block' : 'none';
-        els.themeIconMoon.style.display = t === 'dark' ? 'block' : 'none';
-        els.themeLabelText.textContent = t === 'light' ? '浅色' : '深色';
+        document.querySelectorAll('.theme-sun-ico').forEach(el => { el.style.display = t === 'light' ? 'block' : 'none'; });
+        document.querySelectorAll('.theme-moon-ico').forEach(el => { el.style.display = t === 'dark' ? 'block' : 'none'; });
         safeSetLS(LS_THEME, t);
         refreshAllSquircles();
       }
@@ -4337,9 +5300,22 @@
         els.tabGallery.addEventListener('click', () => switchView('gallery'));
         els.goStudioFromEmptyBtn.addEventListener('click', () => switchView('studio'));
 
-        els.themeToggleBtn.addEventListener('click', () => {
-          const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-          applyTheme(next);
+        document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+            applyTheme(next);
+          });
+        });
+        document.querySelectorAll('[data-nav-view]').forEach(btn => {
+          btn.addEventListener('click', () => switchView(btn.dataset.navView));
+        });
+        document.querySelectorAll('[data-open-settings]').forEach(btn => {
+          btn.addEventListener('click', () => openSettingsModal(btn.dataset.openSettings || 'api'));
+        });
+        els.settingsTabsTrack.addEventListener('click', (e) => {
+          const btn = e.target.closest('.settings-tab-btn');
+          if (!btn) return;
+          switchSettingsTab(btn.dataset.stab, true);
         });
 
         els.modeGenBtn.addEventListener('click', () => { state.mode = 'generate'; syncAllControls(true); });
@@ -4355,12 +5331,22 @@
             handleGenerate();
           }
         });
-        els.promptChips.addEventListener('click', (e) => {
-          const btn = e.target.closest('.chip-btn');
-          if (!btn || !btn.dataset.prompt) return;
-          els.promptInput.value = btn.dataset.prompt;
-          els.charCount.textContent = `${els.promptInput.value.length.toLocaleString()} / 32,000`;
-          updatePayloadPreview();
+        els.quickSavePromptBtn.addEventListener('click', () => {
+          openPromptManagerModal(els.promptInput.value.trim());
+        });
+        els.openPromptMgrBtn.addEventListener('click', () => openPromptManagerModal(''));
+        els.donePromptMgrBtn.addEventListener('click', closePromptManagerModal);
+        els.cancelEditPromptBtn.addEventListener('click', resetPromptForm);
+        els.savePromptItemBtn.addEventListener('click', savePromptItem);
+
+        els.resolutionGroup.addEventListener('click', (e) => {
+          const btn = e.target.closest('.seg-btn');
+          if (!btn || btn.disabled) return;
+          state.resolutionTier = btn.dataset.val;
+          if (state.sizeMode === 'auto' && state.resolutionTier !== '1k') {
+            state.sizeMode = '1:1';
+          }
+          syncAllControls(true);
         });
         els.clearPromptBtn.addEventListener('click', () => {
           els.promptInput.value = '';
@@ -4427,7 +5413,7 @@
           openGlassDropdown(els.modelDropdownBtn, {
             currentValue: state.model,
             options,
-            onSelect: (val) => { state.model = val; syncAllControls(false); },
+            onSelect: (val) => { setActiveModel(val); syncAllControls(false); },
             footerAction: { label: '管理 / 添加自定义模型…', onClick: openModelManagerModal }
           });
         });
@@ -4505,9 +5491,19 @@
 
         /* ---- Model Manager Modal ---- */
         els.openModelMgrBtn.addEventListener('click', openModelManagerModal);
-        els.closeModelMgrBtn.addEventListener('click', closeModelManagerModal);
+        els.editModelPriceShortcutBtn.addEventListener('click', () => {
+          openPriceEditorModelId = state.model;
+          openSettingsModal('models');
+        });
+        els.resetCostStatsBtn.addEventListener('click', async () => {
+          const ok = await askConfirm('清零费用统计', '确定要将累计总计费与调用次数清零吗？不会删除图库中的图片。', '确认清零');
+          if (!ok) return;
+          costStats = { totalUSD: 0, totalCNY: 0, requestCount: 0, lastCost: null };
+          saveCostStats();
+          renderCostSummaryUI();
+          showToast('已清零费用统计');
+        });
         els.doneModelMgrBtn.addEventListener('click', closeModelManagerModal);
-        els.modelMgrModal.addEventListener('click', (e) => { if (e.target === els.modelMgrModal) closeModelManagerModal(); });
         els.addModelBtn.addEventListener('click', addCustomModel);
         els.newModelIdInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addCustomModel(); } });
         els.fetchModelsBtn.addEventListener('click', fetchRemoteImageModels);
@@ -4616,7 +5612,6 @@
         });
 
         /* ---- Settings Modal ---- */
-        els.openSettingsBtn.addEventListener('click', openSettingsModal);
         els.closeSettingsBtn.addEventListener('click', closeSettingsModal);
         els.cancelSettingsBtn.addEventListener('click', closeSettingsModal);
         els.settingsModal.addEventListener('click', (e) => { if (e.target === els.settingsModal) closeSettingsModal(); });
@@ -4660,6 +5655,17 @@
           showToast('API 配置已保存并生效');
         });
         els.testConnBtn.addEventListener('click', testConnectionAndFetchModels);
+        els.exportIncludeKeysSwitch.addEventListener('click', () => {
+          state.exportIncludeKeys = !state.exportIncludeKeys;
+          els.exportIncludeKeysSwitch.classList.toggle('on', state.exportIncludeKeys);
+          els.exportIncludeKeysSwitch.setAttribute('aria-checked', String(state.exportIncludeKeys));
+        });
+        els.exportConfigBtn.addEventListener('click', exportConfigFile);
+        els.importConfigInput.addEventListener('change', (e) => {
+          const f = e.target.files[0];
+          if (f) importConfigFile(f);
+          e.target.value = '';
+        });
 
         /* ---- Lightbox ---- */
         els.closeLightboxBtn.addEventListener('click', closeLightbox);
@@ -4702,7 +5708,6 @@
           if (els.dropdownPortal.classList.contains('open')) closeGlassDropdown();
           else if (els.confirmModal.classList.contains('open')) closeConfirm(false);
           else if (els.lightboxModal.classList.contains('open')) closeLightbox();
-          else if (els.modelMgrModal.classList.contains('open')) closeModelManagerModal();
           else if (els.settingsModal.classList.contains('open')) closeSettingsModal();
         });
       }
@@ -4717,6 +5722,7 @@
         bindEvents();
         updateApiStatusUI();
         syncAllControls(false);
+        renderSavedPromptChips();
         renderRefThumbs();
         requestAnimationFrame(() => syncAllGlides(false));
 
