@@ -1860,6 +1860,13 @@
       min-height: 360px;
       max-height: calc(92vh - 40px);
       overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .lightbox-media.dragging {
+      cursor: grabbing;
     }
     .lightbox-media.checker {
       background-image:
@@ -1875,6 +1882,57 @@
       max-height: calc(92vh - 44px);
       object-fit: contain;
       display: block;
+      transform-origin: center center;
+      will-change: transform;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+    .lb-zoom-controls {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 6;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      background: var(--popover-bg);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--surface-active-shadow);
+    }
+    .lb-zoom-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 140ms ease;
+    }
+    .lb-zoom-btn:hover {
+      background: var(--surface-recessed-hover);
+    }
+    .lb-zoom-reset {
+      min-width: 44px;
+      height: 28px;
+      padding: 0 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .lb-zoom-reset:hover {
+      background: var(--surface-recessed-hover);
+      color: var(--text-primary);
     }
     .lightbox-info {
       display: flex;
@@ -2729,7 +2787,12 @@
   <div class="modal-backdrop" id="lightboxModal" role="dialog" aria-modal="true" aria-label="图像详情预览">
     <div class="sq-panel lightbox-card" data-sq-r="36">
       <div class="lightbox-media sq-card" id="lightboxMedia">
-        <img id="lightboxImg" src="" alt="生成图像预览" />
+        <div class="lb-zoom-controls sq-pill" id="lbZoomControls" aria-label="缩放控制">
+          <button type="button" class="lb-zoom-btn sq-pill" id="lbZoomOutBtn" title="缩小">−</button>
+          <button type="button" class="lb-zoom-reset sq-pill" id="lbZoomResetBtn" title="点击重置为 100%">100%</button>
+          <button type="button" class="lb-zoom-btn sq-pill" id="lbZoomInBtn" title="放大">+</button>
+        </div>
+        <img id="lightboxImg" src="" alt="生成图像预览" draggable="false" />
       </div>
       <div class="lightbox-info">
         <div class="modal-header">
@@ -2866,7 +2929,9 @@
 
         if (el.classList.contains('sq-panel')) {
           const r = Number(el.dataset.sqR) || 36;
-          const d = buildSquirclePath(w, h, r, 0.75);
+          const safeCssR = Math.max(8, Math.floor(Math.min(r, w / 2, h / 2) * 0.72));
+          el.style.borderRadius = `${safeCssR}px`;
+          const d = buildSquirclePath(w, h, r, 1.25);
           const fillGrad = isDark
             ? '<linearGradient id="f" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#383E47" stop-opacity="0.64"/><stop offset="50%" stop-color="#262B33" stop-opacity="0.60"/><stop offset="100%" stop-color="#1C2026" stop-opacity="0.68"/></linearGradient>'
             : '<linearGradient id="f" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.94"/><stop offset="52%" stop-color="#FAFBFD" stop-opacity="0.86"/><stop offset="100%" stop-color="#F2F4F8" stop-opacity="0.90"/></linearGradient>';
@@ -3456,6 +3521,10 @@
         lightboxModal: $('lightboxModal'),
         lightboxMedia: $('lightboxMedia'),
         lightboxImg: $('lightboxImg'),
+        lbZoomControls: $('lbZoomControls'),
+        lbZoomOutBtn: $('lbZoomOutBtn'),
+        lbZoomResetBtn: $('lbZoomResetBtn'),
+        lbZoomInBtn: $('lbZoomInBtn'),
         lightboxCheckerBtn: $('lightboxCheckerBtn'),
         closeLightboxBtn: $('closeLightboxBtn'),
         lbPromptText: $('lbPromptText'),
@@ -5027,10 +5096,49 @@
       /* ============================================================
          12. LIGHTBOX & SETTINGS MODALS
       ============================================================ */
+      const lbView = { scale: 1, tx: 0, ty: 0, dragging: false, startX: 0, startY: 0, originTx: 0, originTy: 0, pointers: new Map(), pinchStartDist: 0, pinchStartScale: 1 };
+
+      function applyLightboxTransform(smooth = false) {
+        els.lightboxImg.style.transition = smooth ? 'transform 160ms var(--ease-ios)' : 'none';
+        els.lightboxImg.style.transform = `translate3d(${lbView.tx.toFixed(1)}px, ${lbView.ty.toFixed(1)}px, 0) scale(${lbView.scale.toFixed(4)})`;
+        if (els.lbZoomResetBtn) {
+          els.lbZoomResetBtn.textContent = `${Math.round(lbView.scale * 100)}%`;
+        }
+      }
+
+      function resetLightboxView(smooth = false) {
+        lbView.scale = 1;
+        lbView.tx = 0;
+        lbView.ty = 0;
+        lbView.dragging = false;
+        lbView.pointers.clear();
+        els.lightboxMedia.classList.remove('dragging');
+        applyLightboxTransform(smooth);
+      }
+
+      function setLightboxZoom(nextScale, focalClientX = null, focalClientY = null, smooth = false) {
+        const clamped = Math.min(6, Math.max(0.5, nextScale));
+        if (focalClientX !== null && focalClientY !== null) {
+          const rect = els.lightboxMedia.getBoundingClientRect();
+          const cx = focalClientX - (rect.left + rect.width / 2);
+          const cy = focalClientY - (rect.top + rect.height / 2);
+          const ratio = clamped / lbView.scale;
+          lbView.tx = cx - (cx - lbView.tx) * ratio;
+          lbView.ty = cy - (cy - lbView.ty) * ratio;
+        }
+        lbView.scale = clamped;
+        if (clamped <= 1.01 && clamped >= 0.99 && focalClientX === null) {
+          lbView.tx = 0;
+          lbView.ty = 0;
+        }
+        applyLightboxTransform(smooth);
+      }
+
       function openLightbox(id) {
         const item = state.gallery.find(x => x.id === id) || state.stageResults.find(x => x.id === id);
         if (!item) return;
         state.lightboxItemId = item.id;
+        resetLightboxView(false);
         els.lightboxImg.src = item.src;
         els.lightboxMedia.classList.toggle('checker', state.lightboxChecker || item.background === 'transparent');
         els.lbPromptText.textContent = item.prompt || '';
@@ -5730,8 +5838,76 @@
           e.target.value = '';
         });
 
-        /* ---- Lightbox ---- */
+        /* ---- Lightbox Interactive Viewer (Wheel Zoom, Drag Pan, Pinch, +/- Buttons) ---- */
         els.closeLightboxBtn.addEventListener('click', closeLightbox);
+        els.lbZoomControls.addEventListener('pointerdown', (e) => e.stopPropagation());
+        els.lbZoomInBtn.addEventListener('click', (e) => { e.stopPropagation(); setLightboxZoom(lbView.scale + 0.25, null, null, true); });
+        els.lbZoomOutBtn.addEventListener('click', (e) => { e.stopPropagation(); setLightboxZoom(lbView.scale - 0.25, null, null, true); });
+        els.lbZoomResetBtn.addEventListener('click', (e) => { e.stopPropagation(); resetLightboxView(true); });
+
+        els.lightboxMedia.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const factor = e.deltaY < 0 ? 1.14 : 1 / 1.14;
+          setLightboxZoom(lbView.scale * factor, e.clientX, e.clientY, false);
+        }, { passive: false });
+
+        els.lightboxMedia.addEventListener('dblclick', (e) => {
+          if (e.target.closest('.lb-zoom-controls')) return;
+          if (Math.abs(lbView.scale - 1) > 0.05) resetLightboxView(true);
+          else setLightboxZoom(2.5, e.clientX, e.clientY, true);
+        });
+
+        els.lightboxMedia.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('.lb-zoom-controls')) return;
+          els.lightboxMedia.setPointerCapture(e.pointerId);
+          lbView.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (lbView.pointers.size === 1) {
+            lbView.dragging = true;
+            lbView.startX = e.clientX;
+            lbView.startY = e.clientY;
+            lbView.originTx = lbView.tx;
+            lbView.originTy = lbView.ty;
+            els.lightboxMedia.classList.add('dragging');
+          } else if (lbView.pointers.size === 2) {
+            lbView.dragging = false;
+            const pts = Array.from(lbView.pointers.values());
+            lbView.pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+            lbView.pinchStartScale = lbView.scale;
+          }
+        });
+
+        els.lightboxMedia.addEventListener('pointermove', (e) => {
+          if (!lbView.pointers.has(e.pointerId)) return;
+          lbView.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (lbView.pointers.size === 2) {
+            const pts = Array.from(lbView.pointers.values());
+            const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+            const midX = (pts[0].x + pts[1].x) / 2;
+            const midY = (pts[0].y + pts[1].y) / 2;
+            setLightboxZoom(lbView.pinchStartScale * (dist / lbView.pinchStartDist), midX, midY, false);
+          } else if (lbView.dragging && lbView.pointers.size === 1) {
+            lbView.tx = lbView.originTx + (e.clientX - lbView.startX);
+            lbView.ty = lbView.originTy + (e.clientY - lbView.startY);
+            applyLightboxTransform(false);
+          }
+        });
+
+        function endLightboxPointer(e) {
+          lbView.pointers.delete(e.pointerId);
+          if (lbView.pointers.size === 0) {
+            lbView.dragging = false;
+            els.lightboxMedia.classList.remove('dragging');
+          } else if (lbView.pointers.size === 1) {
+            const rem = Array.from(lbView.pointers.values())[0];
+            lbView.dragging = true;
+            lbView.startX = rem.x;
+            lbView.startY = rem.y;
+            lbView.originTx = lbView.tx;
+            lbView.originTy = lbView.ty;
+          }
+        }
+        els.lightboxMedia.addEventListener('pointerup', endLightboxPointer);
+        els.lightboxMedia.addEventListener('pointercancel', endLightboxPointer);
         els.lightboxModal.addEventListener('click', (e) => { if (e.target === els.lightboxModal) closeLightbox(); });
         els.lightboxCheckerBtn.addEventListener('click', () => {
           state.lightboxChecker = !state.lightboxChecker;
