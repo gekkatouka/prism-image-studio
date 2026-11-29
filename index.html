@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>Prism — OpenAI GPT Image Studio</title>
   <style>
     :root {
@@ -1913,6 +1916,56 @@
       white-space: pre-wrap;
     }
 
+    /* Non-intrusive Top Update Banner Pill */
+    .update-banner {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 180;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 8px 7px 14px;
+      background: var(--popover-bg);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--popover-shadow);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      max-width: calc(100vw - 24px);
+    }
+    .update-banner.visible {
+      display: inline-flex;
+      animation: updateBannerIn 220ms var(--ease-glide) forwards;
+    }
+    @keyframes updateBannerIn {
+      from { opacity: 0; transform: translate(-50%, -10px) scale(0.96); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .update-banner-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--status-green);
+      flex-shrink: 0;
+    }
+    .update-banner-close {
+      width: 26px;
+      height: 26px;
+      border: none;
+      background: transparent;
+      color: var(--text-tertiary);
+      cursor: pointer;
+      display: inline-grid;
+      place-items: center;
+      transition: color 140ms ease, background-color 140ms ease;
+    }
+    .update-banner-close:hover {
+      color: var(--text-primary);
+      background: var(--surface-recessed);
+    }
+
     /* Toast */
     .toast-stack {
       position: fixed;
@@ -2729,6 +2782,16 @@
         <button class="btn btn-danger sq-pill" id="confirmOkBtn">确认删除</button>
       </div>
     </div>
+  </div>
+
+  <!-- NON-INTRUSIVE TOP UPDATE PILL -->
+  <div class="update-banner sq-pill" id="updateBanner" role="status" aria-live="polite">
+    <span class="update-banner-dot" aria-hidden="true"></span>
+    <span>发现新版本可用</span>
+    <button type="button" class="btn btn-primary btn-sm sq-pill" id="applyUpdateBtn" style="padding:5px 12px;font-size:12px;">立即更新</button>
+    <button type="button" class="update-banner-close sq-pill" id="dismissUpdateBtn" aria-label="稍后再说" title="稍后再说">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
   </div>
 
   <!-- TOAST CONTAINER -->
@@ -5729,7 +5792,62 @@
         const stored = await dbGetAll();
         state.gallery = stored.sort((a, b) => b.createdAt - a.createdAt);
         renderGallery();
+        // Run update check quietly in the background after initial render without blocking user interaction
+        setTimeout(() => checkForSiteUpdate(), 1500);
       }
+
+      let pendingUpdateStamp = null;
+
+      async function checkForSiteUpdate() {
+        try {
+          const proto = window.location.protocol;
+          const host = window.location.hostname;
+          if ((proto !== 'https:' && proto !== 'http:') || !host || host === 'localhost' || host === '127.0.0.1') {
+            return;
+          }
+          const LS_ETAG = 'prism_img_site_etag_v1';
+          const cleanUrl = window.location.origin + window.location.pathname;
+          const probeUrl = `${cleanUrl}?_v=${Date.now()}`;
+          const res = await fetch(probeUrl, { method: 'HEAD', cache: 'no-store' });
+          if (!res.ok) return;
+          const stamp = res.headers.get('etag') || res.headers.get('last-modified');
+          if (!stamp) return;
+          const prevStamp = safeGetLS(LS_ETAG, null);
+          if (!prevStamp) {
+            safeSetLS(LS_ETAG, stamp);
+            return;
+          }
+          if (prevStamp !== stamp) {
+            pendingUpdateStamp = stamp;
+            const banner = document.getElementById('updateBanner');
+            if (banner) banner.classList.add('visible');
+          }
+        } catch (e) {
+          /* ignore network/offline errors silently */
+        }
+      }
+
+      (function bindUpdateBanner() {
+        const banner = document.getElementById('updateBanner');
+        const applyBtn = document.getElementById('applyUpdateBtn');
+        const dismissBtn = document.getElementById('dismissUpdateBtn');
+        if (dismissBtn && banner) {
+          dismissBtn.addEventListener('click', () => banner.classList.remove('visible'));
+        }
+        if (applyBtn) {
+          applyBtn.addEventListener('click', async () => {
+            applyBtn.disabled = true;
+            applyBtn.textContent = '更新中…';
+            try {
+              if (pendingUpdateStamp) safeSetLS('prism_img_site_etag_v1', pendingUpdateStamp);
+              const cleanUrl = window.location.origin + window.location.pathname;
+              await fetch(cleanUrl, { cache: 'reload' }).catch(() => {});
+            } finally {
+              window.location.reload();
+            }
+          });
+        }
+      })();
 
       init();
     })();
